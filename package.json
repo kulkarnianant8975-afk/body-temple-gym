@@ -1,0 +1,24 @@
+{
+  "name": "bodytemple-whatsapp-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WhatsApp lead bot for Body Temple Gym: Gemini replies, auto-sends the brochure PDF, saves leads to Excel / Google Sheets.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test tests/*.test.mjs",
+    "brochure": "node scripts/build-brochure.mjs",
+    "simulate": "node scripts/simulate.mjs",
+    "check": "node scripts/check-setup.mjs"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "express": "^5.3.0",
+    "google-auth-library": "^11.4.0",
+    "three": "^0.187.0"
+  }
+}

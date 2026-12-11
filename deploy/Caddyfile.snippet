@@ -1,0 +1,7 @@
+# Add this block to the Caddyfile used by the VPS's Caddy proxy (the pdma-crm one),
+# with your real (sub)domain, then reload Caddy. Caddy gets the HTTPS certificate itself.
+# DNS first: an A record for the domain → 187.127.190.28.
+bot.bodytemplegym.in {
+	encode gzip
+	reverse_proxy bodytemple-bot:8791
+}

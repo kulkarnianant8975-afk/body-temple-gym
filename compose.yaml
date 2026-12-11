@@ -1,0 +1,31 @@
+# Runs next to the other apps on the VPS and joins the existing Caddy proxy network.
+services:
+  bodytemple-bot:
+    build: .
+    restart: unless-stopped
+    mem_limit: 256m
+    env_file:
+      - path: .env
+        required: true
+    environment:
+      NODE_ENV: production
+      PORT: "8791"
+      HOST: "0.0.0.0"
+      DATA_DIR: /data
+    ports:
+      - "127.0.0.1:8791:8791"
+    networks:
+      - proxy
+    volumes:
+      - bodytemple-data:/data            # conversations.json, leads.xlsx – survives rebuilds
+      - ./config:/app/config:ro          # edit gym.json, then: docker compose restart
+      - ./brochure:/app/brochure:ro      # replace the PDF, then: docker compose restart
+      - ./secrets:/app/secrets:ro        # google-service-account.json (optional)
+
+volumes:
+  bodytemple-data:
+
+networks:
+  proxy:
+    name: pdma-crm_default
+    external: true
