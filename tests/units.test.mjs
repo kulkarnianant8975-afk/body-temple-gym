@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 process.env.NODE_ENV = 'test';
+process.env.GYM_CONFIG = new URL('./fixtures/gym-template.json', import.meta.url).pathname;
 process.env.ENV_FILE = path.join(os.tmpdir(), 'no-such.env');
 process.env.GEMINI_API_KEY = 'test-key';
 process.env.WHATSAPP_APP_SECRET = 'sekret';
@@ -27,7 +28,8 @@ test('phone numbers', () => {
 
 test('placeholders are found', () => {
   assert.deepEqual(findPlaceholders({ a: 'ok', b: ['TODO: x', 'fine'], c: { d: 'TODO' } }), ['b[0]', 'c.d']);
-  assert.ok(findPlaceholders(loadGym(config.gymConfigFile)).length > 0, 'shipped gym.json is a template');
+  assert.ok(findPlaceholders(loadGym(config.gymConfigFile)).length > 0, 'the test fixture is the sample template');
+  assert.deepEqual(findPlaceholders(loadGym(new URL('../config/gym.json', import.meta.url).pathname)), [], 'the shipped gym.json has only real details');
 });
 
 test('webhook signature check', () => {
@@ -101,4 +103,15 @@ test('Gemini request shape, retry on 503 and fallback model on 404', async () =>
   assert.ok(b.generationConfig.responseSchema.properties.reply);
   assert.deepEqual(b.contents.map((c) => c.role), ['user', 'model', 'user']);
   assert.match(b.systemInstruction.parts[0].text, /Body Temple Gym/);
+});
+
+test('the AI knows the real plans, rules and contacts from the posters', async () => {
+  const real = loadGym(new URL('../config/gym.json', import.meta.url).pathname);
+  const p = buildSystemPrompt(real, { conv: { lead: {} }, now: new Date('2026-12-11T06:00:00Z'), timezone: 'Asia/Kolkata' });
+  assert.match(p, /Couple plans:\n- 1 Month: ₹3,999/);
+  assert.match(p, /Group training plans:[\s\S]*₹11,999 \(Group of 4\)/);
+  assert.match(p, /Fees are not refundable/);
+  assert.match(p, /Prashant Sir: 9028352366/);
+  assert.match(p, /About the prices: Winter special offer prices/);
+  assert.match(p, /Sunday: Closed/);
 });

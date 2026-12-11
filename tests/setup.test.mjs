@@ -17,6 +17,7 @@ fs.writeFileSync(sampleBrochure, '%PDF-1.4 sample');
 fs.writeFileSync(path.join(tmp, 'sample.json'), JSON.stringify({ sample: true }));
 Object.assign(process.env, {
   NODE_ENV: 'test', ENV_FILE: path.join(tmp, 'none.env'), DATA_DIR: tmp, BROCHURE_FILE: sampleBrochure,
+  GYM_CONFIG: new URL('./fixtures/gym-template.json', import.meta.url).pathname, 
   DRY_RUN: '', FAKE_AI: '', WHATSAPP_TOKEN: '', WHATSAPP_PHONE_NUMBER_ID: '', WHATSAPP_APP_SECRET: '', WHATSAPP_VERIFY_TOKEN: '',
   GEMINI_API_KEY: '', OWNER_NUMBERS: '', ADMIN_PASSWORD: 'pw', PUBLIC_URL: 'https://bot.example.com', REPLY_DELAY_MS: '20',
   GOOGLE_SHEET_ID: '', CRM_WEBHOOK_URL: '',
@@ -299,7 +300,7 @@ function startServer(env) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bt-prod-'));
   const child = spawn(process.execPath, ['src/server.js'], {
     cwd: ROOT,
-    env: { PATH: process.env.PATH, NODE_ENV: 'production', ENV_FILE: path.join(dir, 'none.env'), DATA_DIR: dir, HOST: '127.0.0.1', PORT: '0', ...env },
+    env: { PATH: process.env.PATH, GYM_CONFIG: process.env.GYM_CONFIG, NODE_ENV: 'production', ENV_FILE: path.join(dir, 'none.env'), DATA_DIR: dir, HOST: '127.0.0.1', PORT: '0', ...env },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   let out = '';

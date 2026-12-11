@@ -272,17 +272,21 @@ const TEXT = [
   ['address', 'Full address', true], ['mapsLink', 'Google Maps link'], ['instagram', 'Instagram'], ['website', 'Website'],
   ['localTagline', 'Marathi / Hindi line on the website'], ['whatsapp', 'WhatsApp number for website buttons'],
 ];
-const MORE = [['admissionFee', 'Admission fee'], ['freeTrial', 'Free trial'], ['trainers', 'Trainers'], ['paymentModes', 'Payment modes']];
+const MORE = [['priceNote', 'Label for the prices (e.g. Winter special offer prices)'], ['admissionFee', 'Admission fee'], ['freeTrial', 'Free trial'], ['trainers', 'Trainers'], ['paymentModes', 'Payment modes']];
 const LISTS = {
   batches: ['Batches', 'One batch per line'],
   facilities: ['Facilities', 'One per line'],
   offers: ['Current offers', 'One per line. Leave empty if there is no offer.'],
   neverPromise: ['The bot must never promise', 'One per line, e.g. guaranteed weight loss'],
+  rules: ['Membership rules', 'One per line, e.g. Fees are not refundable'],
+  slogans: ['Slogans', 'One per line. The first one is shown at the top of the website.'],
 };
 const PIPED = {
   timings: ['Timings', 'Days | Hours', (t) => [t.days, t.hours], ([days, hours]) => ({ days, hours })],
   plans: ['Membership plans', 'Plan | Price | What it includes', (p) => [p.name, p.price, p.includes], ([name, price, includes]) => ({ name, price, includes })],
   faqs: ['Common questions', 'Question | Answer', (f) => [f.q, f.a], ([q, a]) => ({ q, a })],
+  otherPlans: ['Couple, personal and group training prices', 'Type | Duration | Price | Note', (p) => [p.category, p.duration, p.price, p.note], ([category, duration, price, note]) => ({ category, duration, price, note })],
+  contacts: ['People to call', 'Name | Phone', (c) => [c.name, c.phone], ([name, phone]) => ({ name, phone })],
 };
 
 const isTodo = (v) => /\bTODO\b/.test(String(v ?? ''));
@@ -319,9 +323,9 @@ function gymForm(gym, error = '') {
     ${gaps.length ? `<div class="note warn">${icon('alert')}<span>${esc(gaps.join(' '))}</span></div>` : ''}
     <form class="gform" method="post" action="/admin/gym">
       <section class="card"><div class="card-h"><h2>Basics</h2><small>Shown when people ask where you are</small></div>
-        <div class="card-b"><div class="fgrid">${TEXT.map(([k, l, w]) => text(k, l, w)).join('')}</div></div></section>
+        <div class="card-b"><div class="fgrid">${TEXT.map(([k, l, w]) => text(k, l, w)).join('')}${piped('contacts')}${list('slogans')}</div></div></section>
       <section class="card"><div class="card-h"><h2>Prices and plans</h2><small>Write prices exactly as you quote them, e.g. ₹1,500</small></div>
-        <div class="card-b"><div class="fgrid">${piped('plans')}${MORE.map(([k, l]) => text(k, l)).join('')}${list('offers')}</div></div></section>
+        <div class="card-b"><div class="fgrid">${piped('plans')}${piped('otherPlans')}${MORE.map(([k, l]) => text(k, l)).join('')}${list('offers')}${list('rules')}</div></div></section>
       <section class="card"><div class="card-h"><h2>Timings and batches</h2></div>
         <div class="card-b"><div class="fgrid">${piped('timings')}${list('batches')}</div></div></section>
       <section class="card"><div class="card-h"><h2>Facilities and questions</h2></div>

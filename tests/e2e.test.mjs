@@ -11,6 +11,8 @@ const brochure = path.join(tmp, 'brochure.pdf');
 fs.writeFileSync(brochure, '%PDF-1.4 test');
 Object.assign(process.env, {
   NODE_ENV: 'test', ENV_FILE: path.join(tmp, 'none.env'), DATA_DIR: tmp, BROCHURE_FILE: brochure,
+  // The bundled sample gym file (all TODO), so the empty-gym behaviour is tested.
+  GYM_CONFIG: new URL('./fixtures/gym-template.json', import.meta.url).pathname, 
   DRY_RUN: '1', FAKE_AI: '1', WHATSAPP_APP_SECRET: 'test-secret', WHATSAPP_VERIFY_TOKEN: 'verify-me',
   WHATSAPP_PHONE_NUMBER_ID: '123', REPLY_DELAY_MS: '30', OWNER_NUMBERS: '9999999999',
   ADMIN_PASSWORD: 'pw', GOOGLE_SHEET_ID: '', CRM_WEBHOOK_URL: '',
@@ -307,7 +309,8 @@ test('public website: real details only, WhatsApp buttons, staff-only sample pre
   assert.ok(!html.includes('TODO'), 'no placeholder text on the public page');
   assert.ok(!html.includes('₹1,500'), 'sample prices are never shown to visitors');
   assert.ok(!html.includes('शरीर हेच मंदिर'), 'sample tagline only in the preview');
-  assert.match(html, /Get the price list/, 'no plans yet: ask on WhatsApp instead');
+  assert.match(html, /Ask for the current plans and fees/, 'no plans yet: ask instead of showing prices');
+  assert.match(html, /href="#visit"><svg[^>]*>[\s\S]*?<span>Visit us<\/span>/, 'no WhatsApp and no phone yet: buttons point to the Visit section');
   assert.match(html, /href="\/admin\/login">Staff login/);
   assert.ok(!html.includes('class="vcard'), 'no empty info box when nothing is filled in');
   assert.ok(!/tel:\+91XXXXX/.test(html) && !html.includes('maps.app.goo.gl/...'), 'placeholder phone/maps never become links');
@@ -319,4 +322,35 @@ test('public website: real details only, WhatsApp buttons, staff-only sample pre
   assert.match(preview, /noindex/);
   assert.match(preview, /₹1,500/);
   assert.match(preview, /शरीर हेच मंदिर/);
+});
+
+test('public website with the real gym details: prices, contacts, rules, real brochure', async () => {
+  const { renderSite } = await import('../src/web/site.js');
+  const real = loadGym(new URL('../config/gym.json', import.meta.url).pathname);
+  const html = renderSite(real, { brochure: true });
+  assert.ok(!html.includes('TODO'));
+  assert.match(html, /WORKOUT IS<br><span class="red">Worship\.<\/span>/i);
+  for (const price of ['₹2,499', '₹6,499', '₹11,499', '₹16,499', '₹31,999', '₹10,999']) assert.ok(html.includes(price), price);
+  assert.match(html, /Couple/);
+  assert.match(html, /Fees are not refundable/);
+  assert.match(html, /<b>5%<\/b>/, 'offers show their number big');
+  // No WhatsApp number connected yet: every button calls the first contact instead.
+  assert.ok(!html.includes('wa.me/'));
+  assert.match(html, /href="tel:\+919028352366"/);
+  assert.match(html, /href="tel:\+918380838661"/);
+  assert.match(html, /href="tel:\+917666342318"/);
+  assert.match(html, /Call Prashant Sir/);
+  assert.match(html, /Sunday<\/dt><dd>Closed/);
+  assert.match(html, /Download the price list \(PDF\)/);
+  // The public PDF is the one the bot sends.
+  const pdf = await fetch(`${base}/brochure.pdf`);
+  assert.equal(pdf.status, 200);
+  assert.equal(await pdf.text(), '%PDF-1.4 test');
+});
+
+test('the shipped brochure is the gym\'s own posters, not a sample', async () => {
+  const meta = JSON.parse(fs.readFileSync(new URL('../brochure/body-temple-brochure.json', import.meta.url), 'utf8'));
+  assert.equal(meta.sample, false);
+  const head = fs.readFileSync(new URL('../brochure/body-temple-brochure.pdf', import.meta.url)).subarray(0, 5).toString();
+  assert.equal(head, '%PDF-');
 });

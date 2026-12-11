@@ -21,6 +21,8 @@ body{margin:0;background:radial-gradient(120% 90% at 22% 38%,#2a0a10 0%,#12080a 
 .brand{color:inherit;text-decoration:none}
 .back{position:absolute;top:40px;right:clamp(24px,5vw,80px);z-index:2;color:#b9b9c3;text-decoration:none;font-size:13.5px;font-weight:600;padding:8px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04)}
 .back:hover{color:#fff;border-color:rgba(255,255,255,.3)}
+.logo{width:48px;height:48px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,199,44,.35),0 8px 26px rgba(225,29,46,.45)}
+.brand b em{font-style:normal;color:#ffc72c}
 .mark{width:42px;height:42px;border-radius:12px;background:linear-gradient(145deg,var(--red-2),#a50f1d);display:grid;place-items:center;
   font:900 16px/1 "Avenir Next Condensed","Arial Narrow",Impact,sans-serif;letter-spacing:.04em;box-shadow:0 8px 30px rgba(225,29,46,.45),inset 0 1px 0 rgba(255,255,255,.35)}
 .brand b{display:block;font:400 17px/1 Anton,"Avenir Next Condensed","Arial Narrow",Impact,sans-serif;letter-spacing:.16em}
@@ -105,13 +107,13 @@ export function loginPage({ error = '', next = '/admin' }) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#09090b"><title>Log in · Body Temple</title>
-<link rel="icon" href="data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#e11d2e"/><text x="16" y="22" font-family="Arial Black,Arial" font-weight="900" font-size="15" fill="#fff" text-anchor="middle">BT</text></svg>')}">
+<link rel="icon" href="/assets/img/logo.png" type="image/png">
 ${IMPORT_MAP}
 <link rel="preload" href="/assets/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
 <style>${CSS}</style></head>
 <body>
 <canvas id="stage" aria-hidden="true"></canvas><div class="floor" aria-hidden="true"></div><div class="grain" aria-hidden="true"></div>
-<a class="brand" href="/"><span class="mark">BT</span><span><b>BODY TEMPLE</b><small>Lead desk</small></span></a>
+<a class="brand" href="/"><img class="logo" src="/assets/img/logo.png" alt="" width="48" height="48"><span><b>BODY TEMPLE <em>GYM</em></b><small>Lead desk · Workout is Worship</small></span></a>
 <a class="back" href="/">← Website</a>
 <main class="wrap">
   <section class="copy">

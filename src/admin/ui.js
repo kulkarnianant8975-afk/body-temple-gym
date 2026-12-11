@@ -97,6 +97,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .brand .mark{width:34px;height:34px;border-radius:10px;background:var(--brand);display:grid;place-items:center;color:#fff;font:800 15px/1 "Avenir Next Condensed","Arial Narrow",sans-serif;letter-spacing:.02em}
 .brand b{display:block;color:#fff;font:800 15px/1.1 "Avenir Next Condensed","Arial Narrow",sans-serif;letter-spacing:.08em}
 .brand small{display:block;color:#8d8d96;font-size:11.5px;letter-spacing:.04em}
+.brand .mark.logo{background:none;object-fit:cover;border-radius:50%;box-shadow:0 0 0 2px rgba(255,199,44,.35)}
+.brand b em{font-style:normal;color:#ffc72c}
 .nav{display:flex;flex-direction:column;gap:2px}
 .nav a{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:9px;color:#c4c4cb;font-weight:500}
 .nav a:hover{background:#1c1c1f;color:#fff}
@@ -410,10 +412,10 @@ export function layout({ title, active = '', body, counts = {}, status = {}, toa
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#0f0f10">
 <title>${esc(title)} · Body Temple</title>
-<link rel="icon" href="data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#e11d2e"/><text x="16" y="22" font-family="Arial Black,Arial" font-weight="900" font-size="15" fill="#fff" text-anchor="middle">BT</text></svg>')}">
+<link rel="icon" href="/assets/img/logo.png" type="image/png">
 <style>${CSS}</style></head><body>
 <aside class="side" aria-label="Main">
-  <div class="brand"><span class="mark">BT</span><span><b>BODY TEMPLE</b><small>Lead desk</small></span></div>
+  <div class="brand"><img class="mark logo" src="/assets/img/logo.png" alt=""><span><b>BODY TEMPLE <em>GYM</em></b><small>Lead desk</small></span></div>
   <nav class="nav">
     ${nav('/admin', 'dashboard', 'dashboard', 'Dashboard')}
     <div class="nav-label">Leads</div>
@@ -434,7 +436,7 @@ export function layout({ title, active = '', body, counts = {}, status = {}, toa
   </div>
 </aside>
 <main class="main">
-  <div class="topbar"><button data-menu aria-label="Menu">${icon('menu')}</button><div class="brand"><span class="mark">BT</span><span><b style="color:#fff">BODY TEMPLE</b></span></div></div>
+  <div class="topbar"><button data-menu aria-label="Menu">${icon('menu')}</button><div class="brand"><img class="mark logo" src="/assets/img/logo.png" alt=""><span><b style="color:#fff">BODY TEMPLE <em>GYM</em></b></span></div></div>
   ${body}
 </main>
 ${toast ? `<div class="toast" role="status">${icon('check')}${esc(toast)}</div>` : ''}

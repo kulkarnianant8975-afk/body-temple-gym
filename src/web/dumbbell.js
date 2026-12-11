@@ -38,21 +38,30 @@ export function mountDumbbell(canvas, { place, scrollFly = false, loose = true }
   const red = new THREE.MeshStandardMaterial({ color: 0xe11d2e, metalness: 0.35, roughness: 0.3, emissive: 0x4a0309, emissiveIntensity: 0.9 });
 
   // Plate face: "BODY TEMPLE" around the hub, drawn once on a canvas.
+  const redraws = [];
   function faceTexture(kg) {
     const c = document.createElement('canvas'); c.width = c.height = 512;
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    const draw = () => {
     const g = c.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 512, 512);
     g.translate(256, 256);
     g.fillStyle = '#16161a'; g.beginPath(); g.arc(0, 0, 256, 0, Math.PI * 2); g.fill();
     g.strokeStyle = '#e11d2e'; g.lineWidth = 10; g.beginPath(); g.arc(0, 0, 150, 0, Math.PI * 2); g.stroke();
     g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 232, 0, Math.PI * 2); g.stroke();
-    g.fillStyle = '#e9e9ee'; g.font = '400 40px Anton,"Avenir Next Condensed","Arial Narrow",Impact,sans-serif';
+    g.fillStyle = '#e9e9ee'; g.font = '400 34px Anton,"Avenir Next Condensed","Arial Narrow",Impact,sans-serif';
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    const text = 'BODY TEMPLE  •  BODY TEMPLE  •  ';
+    const text = 'BODY TEMPLE GYM  •  WORKOUT IS WORSHIP  •  ';
     const step = (Math.PI * 2) / text.length;
     for (let i = 0; i < text.length; i++) { g.save(); g.rotate(i * step); g.translate(0, -192); g.fillText(text[i], 0, 0); g.restore(); }
-    g.fillStyle = '#ff3b4e'; g.font = '400 46px Anton,"Avenir Next Condensed","Arial Narrow",Impact,sans-serif'; g.fillText(`${kg} KG`, 0, 108);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+    g.fillStyle = '#ffc72c'; g.font = '400 46px Anton,"Avenir Next Condensed","Arial Narrow",Impact,sans-serif'; g.fillText(`${kg} KG`, 0, 108);
+    t.needsUpdate = true;
+    };
+    draw(); redraws.push(draw);
+    return t;
   }
+  // The plates use the Anton font: redraw them once it has loaded.
+  document.fonts?.load('40px Anton').then(() => redraws.forEach((d) => d())).catch(() => {});
   const face20 = new THREE.MeshStandardMaterial({ map: faceTexture(20), metalness: 0.2, roughness: 0.5 });
   const face10 = new THREE.MeshStandardMaterial({ map: faceTexture(10), metalness: 0.2, roughness: 0.5 });
 

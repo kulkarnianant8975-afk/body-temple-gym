@@ -16,7 +16,7 @@ Going live: **[SETUP.md](SETUP.md)**. In short: start the server with an admin p
 
 ```bash
 npm install
-npm test                                   # 38 end-to-end and unit tests
+npm test                                   # 41 end-to-end and unit tests
 DRY_RUN=1 FAKE_AI=1 WHATSAPP_APP_SECRET=x WHATSAPP_VERIFY_TOKEN=x ADMIN_PASSWORD=pw npm start
 # second terminal: chat with it as a lead
 WHATSAPP_APP_SECRET=x npm run simulate -- 9876543210 "Rahul"
@@ -29,8 +29,8 @@ With a real `GEMINI_API_KEY` in `.env`, drop `FAKE_AI=1` to see Gemini's actual 
 
 | Path | What |
 |---|---|
-| `config/gym.json` | Starting gym details: plans, prices, timings, facilities, FAQs. Edited later on the admin Gym details page. `TODO` samples are never shown to leads. |
-| `brochure/` | The PDF that gets sent. `npm run brochure` rebuilds it from gym.json, or drop in your own PDF. |
+| `config/gym.json` | The real gym details, taken from the gym's posters (prices, couple/PT/group plans, offers, rules, timings, contacts). `tests/fixtures/gym-template.json` is the empty sample used by the tests. Starting gym details: plans, prices, timings, facilities, FAQs. Edited later on the admin Gym details page. `TODO` samples are never shown to leads. |
+| `brochure/` | The PDF that gets sent: the gym's own posters (`brochure/posters/`, winter offers + gym info) as one 2-page PDF. `npm run brochure` can instead build one from gym.json. |
 | `src/prompt.js` | Gemini's instructions: tone, goals, handover rules |
 | `src/bot.js` | Message flow: reply → brochure → lead row → alerts |
 | `src/leads/columns.js` | Lead sheet columns (rename or reorder to match an existing CRM) |

@@ -5,6 +5,7 @@ import { safeEqual } from './admin/auth.js';
 import { createAdminRouter } from './admin/router.js';
 import { serveAssets } from './web/assets.js';
 import { renderSite } from './web/site.js';
+import { brochureInfo } from './brochure.js';
 
 export function createApp({ bot, store, wa, gym, fetchImpl }) {
   const app = express();
@@ -14,7 +15,13 @@ export function createApp({ bot, store, wa, gym, fetchImpl }) {
   app.get('/healthz', (_req, res) => res.json({ ok: true, leads: store.all().length }));
   serveAssets(app);
   // The gym's public website. Only real details are shown (see src/web/site.js).
-  app.get('/', (_req, res) => res.set('Cache-Control', 'no-cache').send(renderSite(gym)));
+  app.get('/', (_req, res) => res.set('Cache-Control', 'no-cache').send(renderSite(gym, { brochure: brochureInfo().ready })));
+  // The same PDF the bot sends (never the SAMPLE one).
+  app.get('/brochure.pdf', (_req, res) => {
+    const b = brochureInfo();
+    if (!b.ready) return res.sendStatus(404);
+    res.set('Cache-Control', 'no-cache').type('pdf').sendFile(b.file);
+  });
 
   // Meta checks the webhook URL once with this GET when you save it.
   app.get('/webhook', (req, res) => {

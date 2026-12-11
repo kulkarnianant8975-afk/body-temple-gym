@@ -1,93 +1,177 @@
 {
-  "_readme": "Everything the bot and the brochure know about the gym. Replace every value that starts with TODO with the real one (and delete the word TODO). Delete list items that are not true for the gym. The bot refuses to go live while any TODO is left.",
+  "_readme": "Everything the bot, the website and the brochure know about the gym. Edit here or on the admin Gym details page (that page's copy wins). Taken from the gym's own posters (brochure/posters/). Values starting with TODO are never shown to leads.",
   "name": "Body Temple Gym",
-  "tagline": "TODO: Train hard. Live strong.",
-  "localTagline": "TODO: शरीर हेच मंदिर",
-  "city": "TODO: City",
-  "address": "TODO: Shop no., building, road, area, City – PIN",
-  "mapsLink": "TODO: https://maps.app.goo.gl/...",
-  "frontDeskPhone": "TODO: +91 XXXXX XXXXX",
-  "instagram": "TODO: @bodytemplegym",
-  "whatsapp": "",
+  "tagline": "Workout is Worship",
+  "localTagline": "",
+  "slogans": [
+    "Strength · Fitness · Transformation",
+    "Get Fit · Stay Strong · Be Healthy"
+  ],
+  "city": "Parbhani",
+  "address": "BI Avenue Complex, 2nd Floor, In Front of Phad Petrol Pump, Basmat Road, Parbhani – 431401",
+  "mapsLink": "https://www.google.com/maps/search/?api=1&query=BI+Avenue+Complex+Basmat+Road+Parbhani+431401",
+  "frontDeskPhone": "+91 90283 52366",
+  "contacts": [
+    {
+      "name": "Prashant Sir",
+      "phone": "9028352366"
+    },
+    {
+      "name": "Krushna Sir",
+      "phone": "8380838661"
+    },
+    {
+      "name": "Niketan Sir",
+      "phone": "7666342318"
+    }
+  ],
+  "instagram": "",
   "website": "",
+  "whatsapp": "",
   "timings": [
     {
-      "days": "Monday – Saturday",
-      "hours": "TODO: 5:30 AM – 10:30 PM"
+      "days": "Monday – Saturday (morning)",
+      "hours": "6:00 AM – 12:00 PM"
+    },
+    {
+      "days": "Monday – Saturday (evening)",
+      "hours": "5:00 PM – 10:00 PM"
     },
     {
       "days": "Sunday",
-      "hours": "TODO: 7:00 AM – 12:00 PM"
+      "hours": "Closed"
     }
   ],
   "batches": [
-    "TODO: Morning 5:30 AM – 11:00 AM",
-    "TODO: Evening 4:00 PM – 10:30 PM",
-    "TODO: Ladies batch 11:00 AM – 1:00 PM"
+    "Morning 6:00 AM – 12:00 PM",
+    "Evening 5:00 PM – 10:00 PM"
   ],
+  "priceNote": "Winter special offer prices",
   "plans": [
     {
-      "name": "Monthly",
-      "price": "TODO: ₹1,500",
-      "includes": "TODO: Full gym access, general trainer guidance"
+      "name": "1 Month",
+      "price": "₹2,499",
+      "includes": "Full gym access with all complimentary services"
     },
     {
-      "name": "Quarterly (3 months)",
-      "price": "TODO: ₹4,000",
-      "includes": "TODO: Full gym access, diet chart"
+      "name": "3 Months",
+      "price": "₹6,499",
+      "includes": "Full gym access with all complimentary services"
     },
     {
-      "name": "Half-yearly (6 months)",
-      "price": "TODO: ₹7,000",
-      "includes": "TODO: Full gym access, diet chart, body analysis"
+      "name": "6 Months",
+      "price": "₹11,499",
+      "includes": "Full gym access with all complimentary services"
     },
     {
-      "name": "Yearly (12 months)",
-      "price": "TODO: ₹12,000",
-      "includes": "TODO: Full gym access, diet chart, monthly body analysis"
-    },
-    {
-      "name": "Personal Training",
-      "price": "TODO: ₹5,000 / month",
-      "includes": "TODO: 1-on-1 certified trainer, custom workout and diet plan"
+      "name": "12 Months",
+      "price": "₹16,499",
+      "includes": "Full gym access with all complimentary services"
     }
   ],
-  "admissionFee": "TODO: ₹500 one-time (or 'No admission fee')",
+  "otherPlans": [
+    {
+      "category": "Couple",
+      "duration": "1 Month",
+      "price": "₹3,999",
+      "note": ""
+    },
+    {
+      "category": "Couple",
+      "duration": "3 Months",
+      "price": "₹11,999",
+      "note": ""
+    },
+    {
+      "category": "Couple",
+      "duration": "6 Months",
+      "price": "₹21,999",
+      "note": ""
+    },
+    {
+      "category": "Couple",
+      "duration": "12 Months",
+      "price": "₹31,999",
+      "note": ""
+    },
+    {
+      "category": "Personal training",
+      "duration": "1 Month",
+      "price": "₹3,999",
+      "note": ""
+    },
+    {
+      "category": "Personal training",
+      "duration": "3 Months",
+      "price": "₹10,999",
+      "note": ""
+    },
+    {
+      "category": "Group training",
+      "duration": "1 Month",
+      "price": "₹11,999",
+      "note": "Group of 4"
+    },
+    {
+      "category": "Group training",
+      "duration": "3 Months",
+      "price": "₹31,999",
+      "note": "Group of 4"
+    }
+  ],
+  "admissionFee": "",
   "facilities": [
-    "TODO: Cardio zone (treadmills, cross-trainers, cycles)",
-    "TODO: Free weights and strength machines",
-    "TODO: Functional training area",
-    "TODO: Certified trainers",
-    "TODO: Steam bath",
-    "TODO: Changing rooms and lockers",
-    "TODO: Parking"
+    "Fully air-conditioned facility",
+    "Separate gym floor and facilities for ladies and gents",
+    "Indoor astro-turf functional training track (battle rope, push sledge, hurdle training, kick-boxing)",
+    "Imported advanced cardio and strength equipment",
+    "Certified and skilled trainers (male and female)",
+    "Diet plans and nutrition guidance by certified trainers",
+    "Specialized gym flooring for every section",
+    "Biometric access control",
+    "CCTV surveillance for safety",
+    "Spacious locker rooms with lockers"
   ],
-  "trainers": "TODO: e.g. 4 certified trainers, male and female",
-  "freeTrial": "TODO: e.g. Yes – one free trial session, just come with ID and sports shoes",
+  "trainers": "Certified and skilled gym trainers, male and female. Diet plans and nutrition guidance are included.",
+  "freeTrial": "",
   "offers": [
-    "TODO: e.g. 10% off on yearly plan this month"
+    "Ladies get 5% additional discount",
+    "Group admission: 5% off for a group of 5",
+    "Referral bonus (existing members): family members get 10% additional discount",
+    "Referral bonus: 10 days extra on a 6-month admission, 15 days extra on a 12-month admission"
   ],
-  "paymentModes": "TODO: Cash, UPI, cards",
+  "paymentModes": "",
+  "rules": [
+    "Only one-time payment is accepted",
+    "Fees are not refundable",
+    "Membership cannot be transferred to another person or extended beyond the period paid for",
+    "Membership is confirmed only after you receive the receipt from the reception desk"
+  ],
   "faqs": [
     {
-      "q": "Is there a ladies batch / female trainer?",
-      "a": "TODO"
+      "q": "Are there separate facilities for ladies?",
+      "a": "Yes. There is a separate gym floor and facilities for ladies and gents, and we have female trainers."
     },
     {
-      "q": "Is parking available?",
-      "a": "TODO"
+      "q": "Can I pay the fee in instalments?",
+      "a": "No, only one-time payment is accepted."
     },
     {
-      "q": "Can I pause my membership?",
-      "a": "TODO"
+      "q": "Is the fee refundable or transferable?",
+      "a": "No. Fees are not refundable, and a membership cannot be transferred or extended beyond the period paid for."
     },
     {
-      "q": "What should I bring for the first day?",
-      "a": "TODO: Sports shoes, towel, water bottle"
+      "q": "Is there a diet plan?",
+      "a": "Yes. Diet plans and nutrition guidance by certified trainers are included for members."
+    },
+    {
+      "q": "Is the gym open on Sunday?",
+      "a": "No, the gym is closed on Sunday. Monday to Saturday it is open 6:00 AM – 12:00 PM and 5:00 PM – 10:00 PM."
     }
   ],
   "neverPromise": [
     "Discounts or prices that are not listed here",
+    "Refunds, transfers or extensions of a membership",
     "Medical, injury or supplement advice",
     "Guaranteed results such as 'lose 10 kg in a month'"
   ]

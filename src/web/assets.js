@@ -15,6 +15,7 @@ const FILES = {
   '3d/three.core.js': path.join(THREE_DIR, 'build/three.core.js'),
   '3d/RoomEnvironment.js': path.join(THREE_DIR, 'examples/jsm/environments/RoomEnvironment.js'),
   '3d/dumbbell.js': path.join(HERE, 'dumbbell.js'),
+  'img/logo.png': path.join(HERE, 'img/logo.png'),
   'fonts/anton.woff2': path.join(ANTON_DIR, 'files/anton-latin-400-normal.woff2'),
   'fonts/anton-ext.woff2': path.join(ANTON_DIR, 'files/anton-latin-ext-400-normal.woff2'),
 };

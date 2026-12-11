@@ -9,6 +9,7 @@ import { loginPage } from './login-page.js';
 import { setupChecks } from '../setup.js';
 import { mountSetupPages } from './setup-pages.js';
 import { renderSite } from '../web/site.js';
+import { brochureInfo } from '../brochure.js';
 
 const TOASTS = { sent: 'Message sent on WhatsApp', paused: 'Bot paused for this lead', resumed: 'Bot will reply again', saved: 'Lead updated' };
 const TABS = [
@@ -199,7 +200,7 @@ export function createAdminRouter({ bot, store, gym, fetchImpl }) {
   r.get('/api/version', (_req, res) => res.json({ v: store.version }));
 
   // The public website with the sample values filled in, for staff only.
-  r.get('/website', (_req, res) => res.send(renderSite(gym, { sample: true })));
+  r.get('/website', (_req, res) => res.send(renderSite(gym, { sample: true, brochure: brochureInfo().ready })));
 
   mountSetupPages(r, { gym, fetchImpl, page: (opts) => layout({ ...opts, counts: counts(), status: status() }) });
 

@@ -16,13 +16,18 @@ function gymFacts(raw) {
     gym.website && `Website: ${gym.website}`,
     gym.timings?.length && `Timings:\n${list(gym.timings.map((t) => `${t.days}: ${t.hours}`))}`,
     gym.batches?.length && `Batches:\n${list(gym.batches)}`,
+    gym.priceNote && `About the prices: ${gym.priceNote}`,
     gym.plans?.length && `Membership plans:\n${list(gym.plans.map((p) => `${p.name}: ${p.price || 'price not confirmed yet – do not guess'}${p.includes ? ` (${p.includes})` : ''}`))}`,
+    ...Object.entries(Object.groupBy((gym.otherPlans ?? []).filter((p) => p.category && p.price), (p) => p.category))
+      .map(([cat, rows]) => `${cat} plans:\n${list(rows.map((p) => `${p.duration}: ${p.price}${p.note ? ` (${p.note})` : ''}`))}`),
     gym.admissionFee && `Admission fee: ${gym.admissionFee}`,
     gym.facilities?.length && `Facilities:\n${list(gym.facilities)}`,
     gym.trainers && `Trainers: ${gym.trainers}`,
     gym.freeTrial && `Free trial: ${gym.freeTrial}`,
     gym.offers?.length && `Current offers:\n${list(gym.offers)}`,
     gym.paymentModes && `Payment modes: ${gym.paymentModes}`,
+    gym.rules?.length && `Membership rules (state them plainly when relevant):\n${list(gym.rules)}`,
+    gym.contacts?.some((c) => c.name && c.phone) && `People to call at the gym:\n${list(gym.contacts.filter((c) => c.name && c.phone).map((c) => `${c.name}: ${c.phone}`))}`,
     gym.faqs?.some((f) => f.q && f.a) && `FAQs:\n${gym.faqs.filter((f) => f.q && f.a).map((f) => `Q: ${f.q}\nA: ${f.a}`).join('\n')}`,
   ];
   return parts.filter(Boolean).join('\n\n');
