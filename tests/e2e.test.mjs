@@ -354,3 +354,10 @@ test('the shipped brochure is the gym\'s own posters, not a sample', async () =>
   const head = fs.readFileSync(new URL('../brochure/body-temple-brochure.pdf', import.meta.url)).subarray(0, 5).toString();
   assert.equal(head, '%PDF-');
 });
+
+test('no scrolling offer strip on the website (removed at the owner\'s request)', async () => {
+  const { renderSite } = await import('../src/web/site.js');
+  const html = renderSite(loadGym(new URL('../config/gym.json', import.meta.url).pathname));
+  assert.ok(!html.includes('class="ticker"'));
+  assert.match(html, /Ladies get 5% additional discount/, 'the offers still show in the Save more cards');
+});

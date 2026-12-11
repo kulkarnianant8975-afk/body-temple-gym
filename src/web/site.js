@@ -168,7 +168,6 @@ export function renderSite(rawGym, { sample = false, brochure = false } = {}) {
         ${btn('red', `Hi ${name}, please share the membership plans and fees.`, 'Get the price list')}</div>
     </section>`,
 
-    ticker: slogans.length || offers.length ? `<div class="ticker" aria-hidden="true"><div class="track">${Array(3).fill([...slogans, ...offers.slice(0, 2)]).flat().map((o) => `<span>${esc(o)}</span>`).join('')}</div></div>` : '',
 
     timings: timings.length || batches.length ? `
     <section id="timings" class="sec timings">
@@ -264,7 +263,6 @@ ${sample ? '<div class="preview">Preview with sample content · visitors only se
     </div>
     <div class="scroll" aria-hidden="true"><span></span>Scroll</div>
   </section>
-  ${section.ticker}
   ${section.plans}
   ${section.timings}
   ${section.facilities}
@@ -367,10 +365,6 @@ a{color:inherit;text-decoration:none}
 .scroll span{width:1px;height:38px;background:linear-gradient(var(--red2),transparent);animation:drip 1.8s ease-in-out infinite}
 @keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 
-.ticker{overflow:hidden;background:linear-gradient(90deg,#b3121f,var(--red) 30%,var(--red) 70%,#b3121f);color:#fff;border-block:1px solid #ff5a6a}
-.ticker .track{display:flex;gap:56px;width:max-content;padding:14px 0;animation:tick 28s linear infinite;font:400 20px/1 var(--display);letter-spacing:.06em;text-transform:uppercase}
-.ticker span::after{content:"✦";margin-left:56px;opacity:.6}
-@keyframes tick{to{transform:translateX(-33.33%)}}
 
 .sec{padding:clamp(80px,11vw,140px) clamp(18px,5vw,80px)}
 .head{max-width:760px;margin-bottom:54px}
@@ -425,7 +419,6 @@ a{color:inherit;text-decoration:none}
 .people .i{color:var(--red2)}.people b{margin:0}.people span{margin:0;color:var(--gold2);font-weight:700}
 .foot img{border-radius:50%}
 .foot .motto{color:#8b8b95;font-style:italic;margin-left:4px}
-.ticker span::after{color:var(--gold)}
 
 .timings{background:#0d0b0c}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;max-width:1100px}
@@ -498,6 +491,6 @@ a{color:inherit;text-decoration:none}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .reveal,.pcard{opacity:1;transform:none;transition:none}
-  .ticker .track,.scroll span{animation:none}
+  .scroll span{animation:none}
 }
 `;
