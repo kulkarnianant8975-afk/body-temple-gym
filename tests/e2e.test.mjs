@@ -327,7 +327,7 @@ test('public website: real details only, WhatsApp buttons, staff-only sample pre
 test('public website with the real gym details: prices, contacts, rules, real brochure', async () => {
   const { renderSite } = await import('../src/web/site.js');
   const real = loadGym(new URL('../config/gym.json', import.meta.url).pathname);
-  const html = renderSite(real, { brochure: true });
+  const html = renderSite(real);
   assert.ok(!html.includes('TODO'));
   assert.match(html, /WORKOUT IS<br><span class="red">Worship\.<\/span>/i);
   for (const price of ['₹2,499', '₹6,499', '₹11,499', '₹16,499', '₹31,999', '₹10,999']) assert.ok(html.includes(price), price);
@@ -341,7 +341,7 @@ test('public website with the real gym details: prices, contacts, rules, real br
   assert.match(html, /href="tel:\+917666342318"/);
   assert.match(html, /Call Prashant Sir/);
   assert.match(html, /Sunday<\/dt><dd>Closed/);
-  assert.match(html, /Download the price list \(PDF\)/);
+  assert.ok(!html.includes('Download the price list'), 'no PDF download link on the website (owner\'s request)');
   // The public PDF is the one the bot sends.
   const pdf = await fetch(`${base}/brochure.pdf`);
   assert.equal(pdf.status, 200);

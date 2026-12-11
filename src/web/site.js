@@ -71,7 +71,7 @@ const facilityIcon = (t) => {
   return 'check';
 };
 
-export function renderSite(rawGym, { sample = false, brochure = false } = {}) {
+export function renderSite(rawGym, { sample = false } = {}) {
   const g = sample ? sampleOf(rawGym) : withoutPlaceholders(rawGym);
   const name = g.name || 'Body Temple Gym';
   const wa = siteWhatsApp(rawGym);
@@ -160,7 +160,6 @@ export function renderSite(rawGym, { sample = false, brochure = false } = {}) {
       </div>` : ''}
       ${offers.length ? `<div class="more"><h3 class="mh reveal">Save more</h3><div class="offers">${offers.map(offerCard).join('')}</div></div>` : ''}
       ${rules.length ? `<div class="rules reveal"><h4>${icon('info')}Good to know</h4><ul>${rules.map((r) => `<li>${esc(r)}</li>`).join('')}</ul></div>` : ''}
-      ${brochure ? `<p class="pdf reveal"><a href="/brochure.pdf" target="_blank" rel="noopener">${icon('file')}Download the price list (PDF)</a></p>` : ''}
     </section>` : `
     <section id="plans" class="sec plans">
       <div class="head reveal"><span class="eyebrow"><i></i>Membership</span><h2>Pick your <span class="red">weight.</span></h2>
@@ -411,7 +410,6 @@ a{color:inherit;text-decoration:none}
 .rules h4 .i{color:var(--gold)}
 .rules ul{margin:0;padding-left:20px;color:var(--mut);font-size:14.5px;columns:2;column-gap:40px}
 .rules li{margin:4px 0;break-inside:avoid}
-.pdf{margin:26px 0 0}.pdf a{display:inline-flex;align-items:center;gap:8px;color:var(--gold2);font-weight:700;border-bottom:1px solid rgba(255,199,44,.35)}
 .stone dl div.closed dd{color:var(--red2)}
 .people{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .people a{display:grid;grid-template-columns:20px 1fr auto;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line)}

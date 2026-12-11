@@ -15,7 +15,7 @@ export function createApp({ bot, store, wa, gym, fetchImpl }) {
   app.get('/healthz', (_req, res) => res.json({ ok: true, leads: store.all().length }));
   serveAssets(app);
   // The gym's public website. Only real details are shown (see src/web/site.js).
-  app.get('/', (_req, res) => res.set('Cache-Control', 'no-cache').send(renderSite(gym, { brochure: brochureInfo().ready })));
+  app.get('/', (_req, res) => res.set('Cache-Control', 'no-cache').send(renderSite(gym)));
   // The same PDF the bot sends (never the SAMPLE one).
   app.get('/brochure.pdf', (_req, res) => {
     const b = brochureInfo();
