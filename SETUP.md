@@ -90,6 +90,10 @@ docker compose exec bodytemple-bot node scripts/check-setup.mjs
 docker compose exec bodytemple-bot node scripts/check-setup.mjs --send 98765xxxxx   # send "hi" from that phone first
 ```
 
+## The website
+
+`https://<domain>/` is the gym's public page. It fills itself from the Gym details page and hides anything not filled in, so nothing fake is ever shown. Its WhatsApp buttons use the connected bot number (or the "WhatsApp number for website buttons" field). Preview it with sample content at `/admin/website`. For ads, set `SITE_META_PIXEL_ID` in `.env`.
+
 ## Where leads go
 
 - **Excel (always on).** Download any time from the dashboard or `https://<domain>/admin/leads.xlsx`.

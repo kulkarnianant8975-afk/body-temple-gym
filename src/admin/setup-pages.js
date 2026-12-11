@@ -152,6 +152,15 @@ export function mountSetupPages(r, { gym, page, fetchImpl = fetch }) {
         </div>
       </section>
 
+      <section class="card step" id="website">
+        <div class="step-h"><span class="step-n">${icon('spark')}</span><div><h2>Website</h2>
+          <p>The gym's public page at ${esc(url)}/. Every button opens WhatsApp, so visitors land in the lead desk.</p></div></div>
+        <div class="step-b"><div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a class="btn dark" href="/" target="_blank" rel="noopener">${icon('spark')}Open the website</a>
+          <a class="btn" href="/admin/website" target="_blank" rel="noopener">${icon('file')}Preview with sample content</a></div>
+          <p class="help" style="margin:10px 0 0">Visitors only see details that are filled in on the Gym details page.${botNumber || withoutPlaceholders(gym).whatsapp ? '' : ' WhatsApp buttons go live once WhatsApp is connected.'}</p></div>
+      </section>
+
       <section class="card step ${setup.live ? 'done' : ''}" id="test">
         <div class="step-h"><span class="step-n">${setup.live ? icon('check') : 6}</span><div><h2>Try it</h2>
           <p>${setup.live && botNumber ? 'Send "Hi" from any phone other than the owner\'s. The reply, the brochure and the new lead appear within seconds.' : 'Available once the steps above are done.'}</p></div></div>
@@ -261,6 +270,7 @@ export function mountSetupPages(r, { gym, page, fetchImpl = fetch }) {
 const TEXT = [
   ['name', 'Gym name'], ['tagline', 'Tagline'], ['city', 'City'], ['frontDeskPhone', 'Front desk phone'],
   ['address', 'Full address', true], ['mapsLink', 'Google Maps link'], ['instagram', 'Instagram'], ['website', 'Website'],
+  ['localTagline', 'Marathi / Hindi line on the website'], ['whatsapp', 'WhatsApp number for website buttons'],
 ];
 const MORE = [['admissionFee', 'Admission fee'], ['freeTrial', 'Free trial'], ['trainers', 'Trainers'], ['paymentModes', 'Payment modes']];
 const LISTS = {

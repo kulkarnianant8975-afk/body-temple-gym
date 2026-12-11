@@ -79,6 +79,11 @@ export const config = {
     crmWebhookSecret: env('CRM_WEBHOOK_SECRET'),
   },
 
+  site: {
+    // Optional Meta pixel on the public website (PageView + Contact on WhatsApp clicks).
+    pixelId: env('SITE_META_PIXEL_ID'),
+  },
+
   admin: {
     user: env('ADMIN_USER', 'admin'),
     password: env('ADMIN_PASSWORD'),

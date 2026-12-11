@@ -4,12 +4,11 @@ import { formatPhone, normalizePhone } from '../phone.js';
 import { statusOf, STAGE_LABELS } from '../leads/columns.js';
 import { excelBuffer } from '../leads/excel.js';
 import { requireLogin, sameOrigin, startSession, endSession, checkPassword, tooManyFails, recordFail, safeNext } from './auth.js';
-import path from 'node:path';
-import { createRequire } from 'node:module';
 import { esc, icon, avatar, ago, fmtDateTime, fmtTime, dayKey, layout, statusPill } from './ui.js';
 import { loginPage } from './login-page.js';
 import { setupChecks } from '../setup.js';
 import { mountSetupPages } from './setup-pages.js';
+import { renderSite } from '../web/site.js';
 
 const TOASTS = { sent: 'Message sent on WhatsApp', paused: 'Bot paused for this lead', resumed: 'Bot will reply again', saved: 'Lead updated' };
 const TABS = [
@@ -155,14 +154,6 @@ function renderMessage(m, prevDay) {
   return `${sep}<div class="msg ${m.role}${m.failed ? ' failed' : ''}">${tag}${body}<div class="t">${fmtTime(m.at)}${ticks}</div>${m.failed ? `<div class="err">Not delivered: ${esc(m.failed)}</div>` : ''}</div>`;
 }
 
-// three's entry is <pkg>/build/three.cjs; the files we serve sit relative to the package root.
-const THREE_DIR = path.resolve(path.dirname(createRequire(import.meta.url).resolve('three')), '..');
-const THREE_FILES = {
-  'three.module.js': 'build/three.module.js',
-  'three.core.js': 'build/three.core.js',
-  'RoomEnvironment.js': 'examples/jsm/environments/RoomEnvironment.js',
-};
-
 export function createAdminRouter({ bot, store, gym, fetchImpl }) {
   const r = express.Router();
   r.use((_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
@@ -187,13 +178,6 @@ export function createAdminRouter({ bot, store, gym, fetchImpl }) {
     };
   };
 
-  // The login page's 3D scene (three.js). Public: it is needed before logging in.
-  r.get('/assets/3d/:file', (req, res) => {
-    const rel = THREE_FILES[req.params.file];
-    if (!rel) return res.sendStatus(404);
-    res.set('Cache-Control', 'public, max-age=604800, immutable').type('text/javascript').sendFile(path.join(THREE_DIR, rel));
-  });
-
   r.get('/login', (req, res) => {
     if (!config.admin.password) return res.status(404).type('text').send('Admin page is off: set ADMIN_PASSWORD.');
     res.send(loginPage({ next: safeNext(req.query.next) }));
@@ -213,6 +197,9 @@ export function createAdminRouter({ bot, store, gym, fetchImpl }) {
   r.use(requireLogin);
 
   r.get('/api/version', (_req, res) => res.json({ v: store.version }));
+
+  // The public website with the sample values filled in, for staff only.
+  r.get('/website', (_req, res) => res.send(renderSite(gym, { sample: true })));
 
   mountSetupPages(r, { gym, fetchImpl, page: (opts) => layout({ ...opts, counts: counts(), status: status() }) });
 

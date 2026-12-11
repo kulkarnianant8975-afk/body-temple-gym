@@ -1,5 +1,7 @@
 # Body Temple Gym – WhatsApp lead bot
 
+**Website** (`/`): the gym's one-page site in the "Temple of Iron" look. A 3D dumbbell sheds its plates as you scroll, and the plates land as the price cards. Every button opens WhatsApp with a ready message, so visitors become leads. It shows only details filled in on the admin Gym details page; staff can preview it with sample content at `/admin/website`.
+
 When someone messages the gym's WhatsApp number:
 
 1. **Gemini replies** within seconds, in their language (English, Hindi, Marathi or Hinglish). It answers questions about fees, timings and the location, and picks up their name, goal, preferred batch and plan. It understands voice notes and photos too.
@@ -14,7 +16,7 @@ Going live: **[SETUP.md](SETUP.md)**. In short: start the server with an admin p
 
 ```bash
 npm install
-npm test                                   # 37 end-to-end and unit tests
+npm test                                   # 38 end-to-end and unit tests
 DRY_RUN=1 FAKE_AI=1 WHATSAPP_APP_SECRET=x WHATSAPP_VERIFY_TOKEN=x ADMIN_PASSWORD=pw npm start
 # second terminal: chat with it as a lead
 WHATSAPP_APP_SECRET=x npm run simulate -- 9876543210 "Rahul"
@@ -33,6 +35,7 @@ With a real `GEMINI_API_KEY` in `.env`, drop `FAKE_AI=1` to see Gemini's actual 
 | `src/bot.js` | Message flow: reply → brochure → lead row → alerts |
 | `src/leads/columns.js` | Lead sheet columns (rename or reorder to match an existing CRM) |
 | `src/app.js` | Webhook endpoint |
+| `src/web/` | Public website (`site.js`), the shared 3D dumbbell (`dumbbell.js`), fonts and three.js file route (`assets.js`) |
 | `src/admin/` | The lead desk: 3D login (three.js dumbbell, `login-page.js`), dashboard, chart, lead list, chat view, team replies, Setup and Gym details pages |
 | `src/meta-connect.js` | Connects WhatsApp from the Setup page: checks the token, finds the account, registers the number, sets the webhook, creates the alert template |
 | `src/settings.js` | Keys saved from the Setup page (data volume, private file) |

@@ -1,34 +1,58 @@
 {
   "_readme": "Everything the bot and the brochure know about the gym. Replace every value that starts with TODO with the real one (and delete the word TODO). Delete list items that are not true for the gym. The bot refuses to go live while any TODO is left.",
-
   "name": "Body Temple Gym",
   "tagline": "TODO: Train hard. Live strong.",
+  "localTagline": "TODO: शरीर हेच मंदिर",
   "city": "TODO: City",
   "address": "TODO: Shop no., building, road, area, City – PIN",
   "mapsLink": "TODO: https://maps.app.goo.gl/...",
   "frontDeskPhone": "TODO: +91 XXXXX XXXXX",
   "instagram": "TODO: @bodytemplegym",
+  "whatsapp": "",
   "website": "",
-
   "timings": [
-    { "days": "Monday – Saturday", "hours": "TODO: 5:30 AM – 10:30 PM" },
-    { "days": "Sunday", "hours": "TODO: 7:00 AM – 12:00 PM" }
+    {
+      "days": "Monday – Saturday",
+      "hours": "TODO: 5:30 AM – 10:30 PM"
+    },
+    {
+      "days": "Sunday",
+      "hours": "TODO: 7:00 AM – 12:00 PM"
+    }
   ],
   "batches": [
     "TODO: Morning 5:30 AM – 11:00 AM",
     "TODO: Evening 4:00 PM – 10:30 PM",
     "TODO: Ladies batch 11:00 AM – 1:00 PM"
   ],
-
   "plans": [
-    { "name": "Monthly", "price": "TODO: ₹1,500", "includes": "TODO: Full gym access, general trainer guidance" },
-    { "name": "Quarterly (3 months)", "price": "TODO: ₹4,000", "includes": "TODO: Full gym access, diet chart" },
-    { "name": "Half-yearly (6 months)", "price": "TODO: ₹7,000", "includes": "TODO: Full gym access, diet chart, body analysis" },
-    { "name": "Yearly (12 months)", "price": "TODO: ₹12,000", "includes": "TODO: Full gym access, diet chart, monthly body analysis" },
-    { "name": "Personal Training", "price": "TODO: ₹5,000 / month", "includes": "TODO: 1-on-1 certified trainer, custom workout and diet plan" }
+    {
+      "name": "Monthly",
+      "price": "TODO: ₹1,500",
+      "includes": "TODO: Full gym access, general trainer guidance"
+    },
+    {
+      "name": "Quarterly (3 months)",
+      "price": "TODO: ₹4,000",
+      "includes": "TODO: Full gym access, diet chart"
+    },
+    {
+      "name": "Half-yearly (6 months)",
+      "price": "TODO: ₹7,000",
+      "includes": "TODO: Full gym access, diet chart, body analysis"
+    },
+    {
+      "name": "Yearly (12 months)",
+      "price": "TODO: ₹12,000",
+      "includes": "TODO: Full gym access, diet chart, monthly body analysis"
+    },
+    {
+      "name": "Personal Training",
+      "price": "TODO: ₹5,000 / month",
+      "includes": "TODO: 1-on-1 certified trainer, custom workout and diet plan"
+    }
   ],
   "admissionFee": "TODO: ₹500 one-time (or 'No admission fee')",
-
   "facilities": [
     "TODO: Cardio zone (treadmills, cross-trainers, cycles)",
     "TODO: Free weights and strength machines",
@@ -44,14 +68,24 @@
     "TODO: e.g. 10% off on yearly plan this month"
   ],
   "paymentModes": "TODO: Cash, UPI, cards",
-
   "faqs": [
-    { "q": "Is there a ladies batch / female trainer?", "a": "TODO" },
-    { "q": "Is parking available?", "a": "TODO" },
-    { "q": "Can I pause my membership?", "a": "TODO" },
-    { "q": "What should I bring for the first day?", "a": "TODO: Sports shoes, towel, water bottle" }
+    {
+      "q": "Is there a ladies batch / female trainer?",
+      "a": "TODO"
+    },
+    {
+      "q": "Is parking available?",
+      "a": "TODO"
+    },
+    {
+      "q": "Can I pause my membership?",
+      "a": "TODO"
+    },
+    {
+      "q": "What should I bring for the first day?",
+      "a": "TODO: Sports shoes, towel, water bottle"
+    }
   ],
-
   "neverPromise": [
     "Discounts or prices that are not listed here",
     "Medical, injury or supplement advice",

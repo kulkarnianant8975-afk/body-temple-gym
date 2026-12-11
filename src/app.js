@@ -3,6 +3,8 @@ import { config } from './config.js';
 import { log } from './log.js';
 import { safeEqual } from './admin/auth.js';
 import { createAdminRouter } from './admin/router.js';
+import { serveAssets } from './web/assets.js';
+import { renderSite } from './web/site.js';
 
 export function createApp({ bot, store, wa, gym, fetchImpl }) {
   const app = express();
@@ -10,7 +12,9 @@ export function createApp({ bot, store, wa, gym, fetchImpl }) {
   app.set('trust proxy', 'loopback, uniquelocal');
 
   app.get('/healthz', (_req, res) => res.json({ ok: true, leads: store.all().length }));
-  app.get('/', (_req, res) => res.redirect('/admin'));
+  serveAssets(app);
+  // The gym's public website. Only real details are shown (see src/web/site.js).
+  app.get('/', (_req, res) => res.set('Cache-Control', 'no-cache').send(renderSite(gym)));
 
   // Meta checks the webhook URL once with this GET when you save it.
   app.get('/webhook', (req, res) => {

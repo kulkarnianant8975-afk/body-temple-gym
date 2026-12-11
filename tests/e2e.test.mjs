@@ -289,12 +289,34 @@ test('data survives a restart', async () => {
 
 test('login page loads its 3D scene files without a login, and nothing else from node_modules', async () => {
   const page = await (await fetch(`${base}/admin/login`)).text();
-  assert.match(page, /"three":"\/admin\/assets\/3d\/three\.module\.js"/);
-  const lib = await fetch(`${base}/admin/assets/3d/three.module.js`);
+  assert.match(page, /"three":"\/assets\/3d\/three\.module\.js"/);
+  const lib = await fetch(`${base}/assets/3d/three.module.js`);
   assert.equal(lib.status, 200);
-  assert.match(lib.headers.get('cache-control'), /max-age=604800/);
-  assert.equal((await fetch(`${base}/admin/assets/3d/three.core.js`)).status, 200);
-  assert.equal((await fetch(`${base}/admin/assets/3d/RoomEnvironment.js`)).status, 200);
-  assert.equal((await fetch(`${base}/admin/assets/3d/package.json`)).status, 404);
-  assert.equal((await fetch(`${base}/admin/assets/3d/..%2F..%2F.env`)).status, 404);
+  assert.match(lib.headers.get('cache-control'), /max-age=86400/);
+  assert.equal((await fetch(`${base}/assets/3d/three.core.js`)).status, 200);
+  assert.equal((await fetch(`${base}/assets/3d/RoomEnvironment.js`)).status, 200);
+  assert.equal((await fetch(`${base}/assets/3d/package.json`)).status, 404);
+  assert.equal((await fetch(`${base}/assets/3d/..%2F..%2F.env`)).status, 404);
+});
+
+test('public website: real details only, WhatsApp buttons, staff-only sample preview', async () => {
+  const res = await fetch(`${base}/`);
+  assert.equal(res.status, 200);
+  const html = await res.text();
+  assert.match(html, /Your body<br>is a/);
+  assert.ok(!html.includes('TODO'), 'no placeholder text on the public page');
+  assert.ok(!html.includes('₹1,500'), 'sample prices are never shown to visitors');
+  assert.ok(!html.includes('शरीर हेच मंदिर'), 'sample tagline only in the preview');
+  assert.match(html, /Get the price list/, 'no plans yet: ask on WhatsApp instead');
+  assert.match(html, /href="\/admin\/login">Staff login/);
+  assert.ok(!html.includes('class="vcard'), 'no empty info box when nothing is filled in');
+  assert.ok(!/tel:\+91XXXXX/.test(html) && !html.includes('maps.app.goo.gl/...'), 'placeholder phone/maps never become links');
+
+  // Staff preview shows the samples, clearly marked, and is not indexed.
+  assert.equal((await fetch(`${base}/admin/website`, { redirect: 'manual' })).status, 303);
+  const preview = await (await fetch(`${base}/admin/website`, { headers: auth })).text();
+  assert.match(preview, /Preview with sample content/);
+  assert.match(preview, /noindex/);
+  assert.match(preview, /₹1,500/);
+  assert.match(preview, /शरीर हेच मंदिर/);
 });

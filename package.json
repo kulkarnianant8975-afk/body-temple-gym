@@ -16,6 +16,7 @@
     "check": "node scripts/check-setup.mjs"
   },
   "dependencies": {
+    "@fontsource/anton": "^5.3.1",
     "exceljs": "^4.4.0",
     "express": "^5.3.0",
     "google-auth-library": "^11.4.0",

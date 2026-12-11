@@ -426,6 +426,7 @@ export function layout({ title, active = '', body, counts = {}, status = {}, toa
     <div class="nav-label">Bot</div>
     ${nav('/admin/setup', 'setup', 'settings', 'Setup', left ? `${left} left` : '', true)}
     ${nav('/admin/gym', 'gym', 'gym', 'Gym details')}
+    <a href="/" target="_blank" rel="noopener">${icon('spark')}Website ↗</a>
   </nav>
   <div class="side-foot">
     <div class="botstate"><span class="dot${status.live ? '' : ' test'}"></span><span><b>${status.live ? 'Bot is live' : left ? 'Not live yet' : 'Test mode'}</b>${esc(status.detail ?? '')}</span></div>
