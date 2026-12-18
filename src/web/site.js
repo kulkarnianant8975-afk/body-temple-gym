@@ -272,8 +272,8 @@ ${sample ? '<div class="preview">Preview with sample content · visitors only se
 
 <footer class="foot">
   <div><img src="/assets/img/logo.png" alt="" width="34" height="34"><b>${esc(name)}</b>${motto ? `<span class="motto">${esc(motto)}</span>` : ''}</div>
-  <span>© ${year} ${esc(name)}</span>
-  <a href="/admin/login">Staff login</a>
+  <span>© ${year} ${esc(name)}${g.legalName ? ` · a unit of ${esc(g.legalName)}` : ''}</span>
+  <span class="links"><a href="/privacy">Privacy policy</a><a href="/admin/login">Staff login</a></span>
 </footer>
 <a class="sticky" ${sticky.attrs}>${icon(sticky.ic)}${esc(sticky.label)}</a>
 
@@ -465,6 +465,7 @@ a{color:inherit;text-decoration:none}
 .foot{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:28px clamp(18px,5vw,80px) 34px;border-top:1px solid var(--line);color:#8b8b95;font-size:13.5px}
 .foot div{display:flex;align-items:center;gap:10px;color:#dcdce3}
 .foot a:hover{color:#fff}
+.foot .links{display:flex;gap:18px}
 .sticky{display:none}
 
 .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease var(--d,0ms),transform .8s cubic-bezier(.2,.8,.2,1) var(--d,0ms)}

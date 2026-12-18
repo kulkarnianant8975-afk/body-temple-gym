@@ -5,6 +5,7 @@ import { safeEqual } from './admin/auth.js';
 import { createAdminRouter } from './admin/router.js';
 import { serveAssets } from './web/assets.js';
 import { renderSite } from './web/site.js';
+import { renderPrivacy } from './web/privacy.js';
 import { brochureInfo } from './brochure.js';
 
 export function createApp({ bot, store, wa, gym, fetchImpl }) {
@@ -16,6 +17,8 @@ export function createApp({ bot, store, wa, gym, fetchImpl }) {
   serveAssets(app);
   // The gym's public website. Only real details are shown (see src/web/site.js).
   app.get('/', (_req, res) => res.set('Cache-Control', 'no-cache').send(renderSite(gym)));
+  // Meta needs a privacy policy URL (and data-deletion instructions, /privacy#delete) to publish the app.
+  app.get('/privacy', (_req, res) => res.set('Cache-Control', 'no-cache').send(renderPrivacy(gym)));
   // The same PDF the bot sends (never the SAMPLE one).
   app.get('/brochure.pdf', (_req, res) => {
     const b = brochureInfo();

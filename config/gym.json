@@ -1,6 +1,7 @@
 {
   "_readme": "Everything the bot, the website and the brochure know about the gym. Edit here or on the admin Gym details page (that page's copy wins). Taken from the gym's own posters (brochure/posters/). Values starting with TODO are never shown to leads.",
   "name": "Body Temple Gym",
+  "legalName": "Shiv Keshar Family Health Club",
   "tagline": "Workout is Worship",
   "localTagline": "",
   "slogans": [

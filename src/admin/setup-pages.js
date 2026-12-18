@@ -268,7 +268,7 @@ export function mountSetupPages(r, { gym, page, fetchImpl = fetch }) {
 
 // ─── Gym form ─────────────────────────────────────────────────────────────
 const TEXT = [
-  ['name', 'Gym name'], ['tagline', 'Tagline'], ['city', 'City'], ['frontDeskPhone', 'Front desk phone'],
+  ['name', 'Gym name'], ['legalName', 'Registered business name (as on Udyam / GST)'], ['tagline', 'Tagline'], ['city', 'City'], ['frontDeskPhone', 'Front desk phone'],
   ['address', 'Full address', true], ['mapsLink', 'Google Maps link'], ['instagram', 'Instagram'], ['website', 'Website'],
   ['localTagline', 'Marathi / Hindi line on the website'], ['whatsapp', 'WhatsApp number for website buttons'],
 ];

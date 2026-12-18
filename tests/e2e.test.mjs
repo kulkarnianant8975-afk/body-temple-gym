@@ -348,6 +348,25 @@ test('public website with the real gym details: prices, contacts, rules, real br
   assert.equal(await pdf.text(), '%PDF-1.4 test');
 });
 
+test('privacy page: real details, legal name, data deletion; linked from the website footer', async () => {
+  const res = await fetch(`${base}/privacy`);
+  assert.equal(res.status, 200);
+  const tpl = await res.text();
+  assert.ok(!tpl.includes('TODO'), 'template gym: no samples on the privacy page');
+  assert.match(tpl, /id="delete"/);
+  const { renderPrivacy } = await import('../src/web/privacy.js');
+  const { renderSite } = await import('../src/web/site.js');
+  const real = loadGym(new URL('../config/gym.json', import.meta.url).pathname);
+  const html = renderPrivacy(real);
+  assert.match(html, /Body Temple Gym \(run by Shiv Keshar Family Health Club\)/);
+  assert.match(html, /Basmat Road/);
+  assert.match(html, /href="tel:\+919028352366"/);
+  assert.match(html, /Google Gemini/);
+  const site = renderSite(real);
+  assert.match(site, /href="\/privacy"/);
+  assert.match(site, /a unit of Shiv Keshar Family Health Club/);
+});
+
 test('the shipped brochure is the gym\'s own posters, not a sample', async () => {
   const meta = JSON.parse(fs.readFileSync(new URL('../brochure/body-temple-brochure.json', import.meta.url), 'utf8'));
   assert.equal(meta.sample, false);
