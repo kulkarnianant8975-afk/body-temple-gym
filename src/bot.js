@@ -15,6 +15,20 @@ const now = () => new Date().toISOString();
  * One incoming WhatsApp message (or a quick burst of them) becomes:
  * Gemini reply → brochure PDF (first time) → lead row saved → owner alerted.
  */
+// A lead trying to bring the price down. The AI usually spots this, but a small model
+// misses some ("Can you make 2000?"), so these always hand the lead to the team.
+const LOWER_PRICE = [
+  /\b(discount|concession|reduce|reduction|cheaper|negotiat\w*|budget)\b/i,
+  /\b(lower|less|kam|kami|kmi)\s*(the\s*)?(price|fee|fees|rate|amount|kar\w*|kr\w*|ho)\b/i,
+  /\b(it'?s|its|too|very|bahut|khup|jast|jyada|zyada)\s*(high|costly|expensive|mahag\w*|mehng\w*|mahang\w*)\b/i,
+  /\b(mahag|mehnga|mahanga|mahaga)\w*\b/i,
+  /(कमी|कम\s*कर|डिस्काउंट|सवलत|महाग|महंग|ज्यादा\s*है|जास्त\s*आहे)/,
+  /\b(make|kar\w*|kr\w*|do|de|dya|deta|chal\w*|possible|ok)\b[^\d\n]{0,20}₹?\s*\d{3,5}\b/i,
+  /\b\d{3,5}\s*(rs|rupees|₹|\/-)?\s*(me|mein|madhe|la|for|ko)?\s*(do|de|dya|kar\w*|kr\w*|chal\w*|possible|ok|final)\b/i,
+  /^\s*₹?\s*\d{3,5}\s*(rs|rupees|₹|\/-)?\s*\??\s*$/i,
+];
+export const asksLowerPrice = (text) => LOWER_PRICE.some((re) => re.test(String(text ?? '')));
+
 export function createBot({ store, wa, ai, leads, gym }) {
   const pending = new Map(); // phone → { timer, msgs, profileName } – waiting for the burst to end
   const queues = new Map(); // phone → promise – one conversation is handled in order
@@ -276,6 +290,11 @@ export function createBot({ store, wa, ai, leads, gym }) {
     if (r.voice_or_image_text) {
       const e = entries.find((x) => x.type === 'audio' || x.type === 'image');
       if (e) e.text = `${e.text} ${r.voice_or_image_text}`.trim().slice(0, 2000);
+    }
+    if (!r.handover && !r.opt_out && !r.aiFailed && entries.some((e) => asksLowerPrice(e.text))) {
+      r.handover = true;
+      r.handover_reason = 'Asked for a lower price / discount';
+      if (['new', 'engaged'].includes(r.stage)) r.stage = 'interested';
     }
     applyLead(conv, r);
 

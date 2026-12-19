@@ -82,6 +82,14 @@ test('the AI is told which coming days the gym is closed, and what each lead sta
   assert.match(p, /- trial_booked: agreed a specific day/);
 });
 
+test('price-lowering messages are always handed to the team; normal questions are not', async () => {
+  const { asksLowerPrice } = await import('../src/bot.js');
+  for (const t of ['Can you make 2000 for gym membership', '2000 rs', '2000', 'Its high', 'too costly', 'any discount?', 'kuch kam karo', 'kam karo na', '2000 chalega?', '1800 me do', 'थोडं कमी करा ना', 'महाग आहे', 'बहुत महंगा है', 'my budget is 1500', 'price kami kara'])
+    assert.ok(asksLowerPrice(t), t);
+  for (const t of ['What is the fee for 3 months?', 'Which batch is best for weight loss?', 'Is there any winter offer?', 'I want 3 months plan', '6499 plan details', 'my weight is 85', 'timing 6 am?', 'Hello! I\'d like to know more about Body Temple Gym.', 'Can I come tomorrow?', 'Couple membership price?', 'चपाती खावी की भाकरी?'])
+    assert.ok(!asksLowerPrice(t), t);
+});
+
 test('Gemini request shape, retry on 503 and fallback model on 404', async () => {
   const calls = [];
   const replies = [
