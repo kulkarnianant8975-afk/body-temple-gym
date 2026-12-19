@@ -127,7 +127,7 @@ ${IMPORT_MAP}
     <p class="sub">Log in to see WhatsApp leads and chats.</p>
     ${error ? `<div class="err" role="alert">${I.alert}<span>${esc(error)}</span></div>` : ''}
     <input type="hidden" name="next" value="${esc(next)}">
-    <label for="u">Username</label>
+    <label for="u">Username or email</label>
     <div class="field">${I.user}<input id="u" name="user" autocomplete="username" placeholder="admin" required autofocus></div>
     <label for="p">Password</label>
     <div class="field">${I.lock}<input id="p" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required></div>

@@ -185,11 +185,12 @@ export function createAdminRouter({ bot, store, gym, fetchImpl }) {
   r.post('/login', sameOrigin, (req, res) => {
     const next = safeNext(req.body.next);
     if (tooManyFails(req.ip)) return res.status(429).send(loginPage({ error: 'Too many attempts. Try again in 15 minutes.', next }));
-    if (!checkPassword(String(req.body.user ?? '').trim(), String(req.body.password ?? ''))) {
+    const who = checkPassword(String(req.body.user ?? '').trim(), String(req.body.password ?? ''));
+    if (!who) {
       recordFail(req.ip);
       return res.status(401).send(loginPage({ error: 'Wrong username or password.', next }));
     }
-    startSession(req, res);
+    startSession(req, res, who);
     res.redirect(303, next);
   });
   r.post('/logout', sameOrigin, (_req, res) => { endSession(res); res.redirect(303, '/admin/login'); });

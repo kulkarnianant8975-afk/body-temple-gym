@@ -17,8 +17,29 @@ export function safeEqual(a, b) {
 const key = () => crypto.createHash('sha256').update(`bt-session:${config.admin.user}:${config.admin.password}`).digest();
 const sign = (payload) => crypto.createHmac('sha256', key()).update(payload).digest('base64url');
 
-export const checkPassword = (user, password) => Boolean(config.admin.password)
-  && safeEqual(user, config.admin.user) && safeEqual(password, config.admin.password);
+/** "name:salt:hash" entry for an extra admin (scrypt, hex). */
+export function hashPassword(user, password, salt = crypto.randomBytes(16)) {
+  return `${String(user).trim().toLowerCase()}:${salt.toString('hex')}:${crypto.scryptSync(String(password), salt, 32).toString('hex')}`;
+}
+
+const extraUsers = () => String(config.admin.extraUsers ?? '').split(',').map((e) => e.trim().split(':'))
+  .filter((p) => p.length === 3 && p.every(Boolean)).map(([user, salt, hash]) => ({ user: user.toLowerCase(), salt, hash }));
+
+const isAdmin = (user) => user === config.admin.user || extraUsers().some((u) => u.user === user);
+
+/** The admin's name when the password is right, else ''. */
+export function checkPassword(user, password) {
+  if (!config.admin.password) return '';
+  if (safeEqual(user, config.admin.user) && safeEqual(password, config.admin.password)) return config.admin.user;
+  const name = String(user).trim().toLowerCase();
+  for (const u of extraUsers()) {
+    if (u.user !== name) continue;
+    const want = Buffer.from(u.hash, 'hex');
+    const got = crypto.scryptSync(String(password), Buffer.from(u.salt, 'hex'), want.length || 32);
+    if (want.length === got.length && crypto.timingSafeEqual(want, got)) return u.user;
+  }
+  return '';
+}
 
 function readCookie(req) {
   const raw = (req.get('cookie') ?? '').split(/;\s*/).find((c) => c.startsWith(`${COOKIE}=`));
@@ -29,7 +50,7 @@ function validSession(req) {
   const [payload, sig] = readCookie(req).split('.');
   if (!payload || !sig || !safeEqual(sig, sign(payload))) return false;
   const [user, exp] = Buffer.from(payload, 'base64url').toString().split('|');
-  return user === config.admin.user && Number(exp) > Date.now();
+  return isAdmin(user) && Number(exp) > Date.now();
 }
 
 function validBasic(req) {
@@ -39,8 +60,8 @@ function validBasic(req) {
   return checkPassword(user, rest.join(':'));
 }
 
-export function startSession(req, res) {
-  const payload = Buffer.from(`${config.admin.user}|${Date.now() + SESSION_DAYS * 86400_000}`).toString('base64url');
+export function startSession(req, res, user = config.admin.user) {
+  const payload = Buffer.from(`${user}|${Date.now() + SESSION_DAYS * 86400_000}`).toString('base64url');
   res.cookie(COOKIE, `${payload}.${sign(payload)}`, {
     httpOnly: true, sameSite: 'lax', secure: req.secure, path: '/admin', maxAge: SESSION_DAYS * 86400_000,
   });

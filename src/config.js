@@ -87,6 +87,9 @@ export const config = {
   admin: {
     user: env('ADMIN_USER', 'admin'),
     password: env('ADMIN_PASSWORD'),
+    // More admins, comma-separated "name:salt:hash" (hex scrypt; make one with
+    // node scripts/hash-password.mjs <name> <password>). Plain passwords are never stored.
+    extraUsers: env('ADMIN_EXTRA_USERS'),
   },
 
   // Wait this long after a message before replying, so 3 quick messages get one answer.
