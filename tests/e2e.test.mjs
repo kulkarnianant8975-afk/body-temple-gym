@@ -297,6 +297,32 @@ test('Setup page needs the Setup PIN; leads and gym details do not', async () =>
   assert.equal((await fetch(`${base}/admin/setup`, { headers: { ...auth, cookie: 'bt_setup=9999999999999.forged' }, redirect: 'manual' })).status, 303, 'a forged unlock is refused');
 });
 
+test('WhatsApp ticks: sent → delivered → read from Meta\'s status updates; a failure shows on the message', async () => {
+  wa.clearOutbox();
+  await say('919833344455', 'Hi');
+  const conv = store.get('919833344455');
+  const sent = conv.messages.filter((m) => m.role === 'bot');
+  assert.ok(sent.length >= 1 && sent.every((m) => m.wamid && m.status === 'sent'), 'every sent message keeps its WhatsApp id');
+  const status = (id, st, extra = {}) => post({ object: 'whatsapp_business_account', entry: [{ id: 'waba', changes: [{ field: 'messages', value: {
+    messaging_product: 'whatsapp', metadata: { phone_number_id: '123' },
+    statuses: [{ id, status: st, recipient_id: '919833344455', timestamp: '1', ...extra }] } }] }] });
+  await status(sent[0].wamid, 'delivered');
+  await status(sent[0].wamid, 'read');
+  await status(sent[0].wamid, 'delivered'); // late, out of order: must not go back
+  assert.equal(conv.messages.find((m) => m.wamid === sent[0].wamid).status, 'read');
+  if (sent[1]) {
+    await status(sent[1].wamid, 'failed', { errors: [{ code: 131026, title: 'Message undeliverable' }] });
+    assert.match(conv.messages.find((m) => m.wamid === sent[1].wamid).failed, /131026/);
+  }
+  const html = await (await fetch(`${base}/admin/c/919833344455`, { headers: auth })).text();
+  assert.match(html, /title="Read"><svg class="ic tk read"/);
+  assert.match(html, /class="m-chat-h"/);
+  assert.match(html, /href="https:\/\/wa.me\/919833344455"/);
+  const list = await (await fetch(`${base}/admin`, { headers: auth })).text();
+  assert.match(list, /class="qa"><a class="wa" href="https:\/\/wa.me\/919833344455"/);
+  assert.match(list, /<nav class="tabbar"/);
+});
+
 test('team can set status, follow-up and notes; Excel shows them', async () => {
   const res = await fetch(`${base}/admin/c/919811111111/update`, {
     method: 'POST', redirect: 'manual',

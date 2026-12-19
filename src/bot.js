@@ -67,9 +67,9 @@ export function createBot({ store, wa, ai, leads, gym }) {
         if (ours && v.metadata?.phone_number_id && v.metadata.phone_number_id !== ours) continue;
 
         for (const s of v.statuses ?? []) {
-          if (s.status === 'failed') {
-            log.warn(`Delivery to ${s.recipient_id} failed: ${(s.errors ?? []).map((e) => `${e.code} ${e.title}`).join('; ')}`);
-          }
+          const why = (s.errors ?? []).map((e) => `${e.code} ${e.title}`).join('; ');
+          if (s.status === 'failed') log.warn(`Delivery to ${s.recipient_id} failed: ${why}`);
+          if (applyStatus(s, why)) touched = true;
         }
         for (const msg of v.messages ?? []) {
           if (!msg.id || store.seen(msg.id)) continue;
@@ -133,8 +133,8 @@ export function createBot({ store, wa, ai, leads, gym }) {
   /** Sends, and records the message in the transcript either way. */
   async function send(conv, transcript, doSend) {
     try {
-      await doSend();
-      store.addMessage(conv, 'bot', transcript);
+      const res = await doSend();
+      store.addMessage(conv, 'bot', transcript, sentMeta(res));
       return true;
     } catch (err) {
       log.error(`Send to ${conv.phone} failed: ${err.message}`);
@@ -188,6 +188,28 @@ export function createBot({ store, wa, ai, leads, gym }) {
     if (!t) return '';
     const h = Number(new Intl.DateTimeFormat('en-GB', { timeZone: config.timezone, hour: 'numeric', hourCycle: 'h23' }).format(new Date()));
     return t.replaceAll('{greeting}', h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening');
+  }
+
+  /** WhatsApp's message id, kept so the chat can show sent / delivered / read ticks. */
+  const sentMeta = (res) => {
+    const wamid = res?.messages?.[0]?.id;
+    return wamid ? { wamid, status: 'sent' } : {};
+  };
+
+  // Meta reports each message we sent: sent → delivered → read (or failed).
+  const STATUS_RANK = { sent: 1, delivered: 2, read: 3 };
+  function applyStatus(s, why) {
+    const conv = store.get(normalizePhone(s.recipient_id));
+    const m = conv && s.id ? conv.messages.findLast((x) => x.wamid === s.id) : null;
+    if (!m) return false;
+    if (s.status === 'failed') {
+      m.status = 'failed';
+      m.failed = why || 'WhatsApp could not deliver it';
+      return true;
+    }
+    if ((STATUS_RANK[s.status] ?? 0) <= (STATUS_RANK[m.status] ?? 0)) return false;
+    m.status = s.status;
+    return true;
   }
 
   /** Gym details → "When the team takes over": sent once when a lead is handed to staff. */
@@ -405,13 +427,14 @@ export function createBot({ store, wa, ai, leads, gym }) {
     if (!conv) throw new Error('Unknown lead');
     let error;
     await run(phone, async () => {
+      let res;
       try {
-        await wa.sendText(phone, text);
+        res = await wa.sendText(phone, text);
       } catch (err) {
         error = err;
         return;
       }
-      store.addMessage(conv, 'staff', text);
+      store.addMessage(conv, 'staff', text, sentMeta(res));
       if (!conv.paused) setPaused(phone, true, 'Team member is chatting');
       else { leads.changed(conv); store.save(); }
     });

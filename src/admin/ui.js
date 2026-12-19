@@ -58,8 +58,27 @@ const P = {
   x: '<path d="M18 6 6 18M6 6l12 12"/>',
   copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
   note: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  checks: '<path d="m1.5 12.5 4.5 4.5 9.5-10"/><path d="m11 16.5.5.5 9.5-10"/>',
+  info: '<circle cx="12" cy="12" r="9.5"/><path d="M12 16v-5M12 7.5h.01"/>',
+  more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+  home: '<path d="m3 10.5 9-7.5 9 7.5V20a1.5 1.5 0 0 1-1.5 1.5H15v-7H9v7H4.5A1.5 1.5 0 0 1 3 20Z"/>',
 };
-export const icon = (name, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] ?? ''}</svg>`;
+// Filled brand glyph (WhatsApp, for "open this chat in WhatsApp" buttons).
+const FILLED = {
+  whatsapp: '<path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.47-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.18-1.41-.08-.13-.27-.2-.57-.35M12.05 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 7c0 5.45-4.44 9.88-9.88 9.88m8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.89 0-3.18-1.24-6.17-3.48-8.41Z"/>',
+};
+export const icon = (name, cls = '') => (FILLED[name]
+  ? `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${FILLED[name]}</svg>`
+  : `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] ?? ''}</svg>`);
+
+/** WhatsApp-style ticks for a message we sent: ✓ sent, ✓✓ delivered, blue ✓✓ read, ! failed. */
+export function ticks(m) {
+  if (m.role === 'user') return '';
+  if (m.failed || m.status === 'failed') return '<span class="tk fail" title="Not delivered">!</span>';
+  if (m.status === 'read') return `<span title="Read">${icon('checks', 'tk read')}</span>`;
+  if (m.status === 'delivered') return `<span title="Delivered">${icon('checks', 'tk')}</span>`;
+  return `<span title="Sent">${icon('check', 'tk')}</span>`;
+}
 
 /** Status pill: colour is never alone, always icon dot + words. */
 const SHORT = { 'Needs call (handed to staff)': 'Needs a call', 'Trial / visit booked': 'Trial booked' };
@@ -131,6 +150,16 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn.green{background:#1f8f55;border-color:#1f8f55;color:#fff}.btn.green:hover{background:#18784a}
 .btn .ic{width:16px;height:16px}
 .btn.icon{width:38px;padding:0;justify-content:center}
+.btn.wa{background:#25d366;border-color:#25d366;color:#fff}.btn.wa:hover{background:#1ebe5a}
+.qa{display:flex;gap:8px;justify-content:flex-end}
+.qa a{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#f2f2f4;color:var(--ink-2);transition:transform .08s,background .15s}
+.qa a:hover{background:#e7e7ea}.qa a:active{transform:scale(.92)}
+.qa a.wa{background:#25d366;color:#fff}.qa a.wa:hover{background:#1ebe5a}
+.qa .ic{width:17px;height:17px}
+.last-line{display:flex;align-items:center;gap:3px;min-width:0}
+.last-line .tk{width:16px;height:16px;flex:none;color:#8696a0}.last-line .tk.read{color:#53bdeb}
+.last-line .txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabbar,.sheet,.m-chat-h{display:none}
 
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
 .card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px 0}
@@ -263,9 +292,11 @@ textarea.in{min-height:84px;resize:vertical}
 .chat-h .live i{width:7px;height:7px;border-radius:50%;background:#2fbf71}
 .chat{flex:1;overflow-y:auto;padding:18px 20px;display:flex;flex-direction:column;gap:6px;background:#efeae2 radial-gradient(rgba(0,0,0,.035) 1px,transparent 1.2px) 0 0/16px 16px}
 .day{align-self:center;background:rgba(255,255,255,.85);color:var(--ink-2);font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:7px;margin:10px 0 6px;box-shadow:0 1px 1px rgba(0,0,0,.05)}
-.msg{max-width:min(78%,560px);padding:7px 10px 5px;border-radius:10px;box-shadow:0 1px 1px rgba(0,0,0,.07);white-space:pre-wrap;word-wrap:break-word;font-size:14px;line-height:1.42;position:relative}
+.msg{overflow-wrap:anywhere;max-width:min(78%,560px);padding:7px 10px 5px;border-radius:10px;box-shadow:0 1px 1px rgba(0,0,0,.07);white-space:pre-wrap;word-wrap:break-word;font-size:14px;line-height:1.42;position:relative}
 .msg .t{display:flex;justify-content:flex-end;align-items:center;gap:4px;font-size:10.5px;color:#7a8a80;margin-top:2px;white-space:nowrap}
-.msg .t .ic{width:13px;height:13px;color:#53bdeb}
+.msg .t .tk{width:16px;height:16px;color:#8696a0;stroke-width:2.2}
+.msg .t .tk.read{color:#53bdeb}
+.msg .t .tk.fail{display:inline-grid;place-items:center;width:14px;height:14px;border-radius:50%;background:var(--brand);color:#fff;font-size:10px;font-weight:800}
 .msg.user{align-self:flex-start;background:#fff;border-top-left-radius:3px}
 .msg.bot,.msg.staff{align-self:flex-end;background:#d9fdd3;border-top-right-radius:3px}
 .msg.staff{background:#d3ecfd}
@@ -283,6 +314,7 @@ textarea.in{min-height:84px;resize:vertical}
 .composer textarea{flex:1;border:1px solid var(--line-2);border-radius:12px;padding:10px 12px;min-height:44px;max-height:160px;resize:none;outline:none;line-height:1.4}
 .composer textarea:focus{border-color:var(--ink)}
 .composer .btn{height:44px}
+.composer .btn.send{background:#00a884;border-color:#00a884;color:#fff}.composer .btn.send:hover{background:#008f72}
 .composer-note{padding:14px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);background:#fbfbfc;display:flex;gap:8px;align-items:flex-start}
 .hint{font-size:11.5px;color:var(--faint);padding:0 14px 10px;background:#fff}
 
@@ -363,35 +395,100 @@ details.how ol{margin:10px 0 0;padding-left:20px;color:var(--ink-2);font-size:13
 @media (max-width:1200px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.grid2{grid-template-columns:1fr}.col-last{display:none}}
 @media (max-width:1000px){.lead-grid{grid-template-columns:1fr}.side-stack{position:static}.chatcard{height:70vh}}
 @media (max-width:860px){
-  .side{transform:translateX(-100%);transition:transform .2s}
-  body.menu .side{transform:none;box-shadow:20px 0 60px rgba(0,0,0,.3)}
-  .main{margin-left:0;padding:16px 14px 40px}
-  .topbar{display:flex;align-items:center;gap:12px;margin:-16px -14px 16px;padding:12px 14px;background:var(--ink);color:#fff;position:sticky;top:0;z-index:15}
-  .topbar button{all:unset;cursor:pointer;display:grid;place-items:center;width:34px;height:34px}
-  .topbar .brand{padding:0}.topbar .brand .mark{width:28px;height:28px;font-size:13px}
+  /* App-style shell: top bar under the notch, tab bar above the home indicator. */
+  .side{display:none}
+  .main{margin-left:0;padding:16px max(14px,env(safe-area-inset-right)) calc(92px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+  .topbar{display:flex;align-items:center;gap:12px;margin:-16px calc(-1 * max(14px,env(safe-area-inset-right))) 16px calc(-1 * max(14px,env(safe-area-inset-left)));padding:calc(10px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left));background:var(--ink);color:#fff;position:sticky;top:0;z-index:15}
+  .topbar button{display:none}
+  .topbar .brand{padding:0}.topbar .brand .mark{width:30px;height:30px;font-size:13px}
+  .topbar .tb-state{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:#b9b9c1}
+  .topbar .tb-state i{width:7px;height:7px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.2)}
+  .topbar .tb-state i.test{background:#f0b429;box-shadow:0 0 0 3px rgba(240,180,41,.2)}
+  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.94);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);border-top:1px solid rgba(0,0,0,.08);padding:4px max(6px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+  .tabbar a,.tabbar button{all:unset;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;font-size:10.5px;font-weight:600;color:#7a7a83;position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .tabbar .ic{width:24px;height:24px;stroke-width:1.9}
+  .tabbar .on{color:var(--ink)}.tabbar .on .ic{color:var(--brand);stroke-width:2.3}
+  .tabbar a:active .ic,.tabbar button:active .ic{transform:scale(.88)}
+  .tabbar .badge{position:absolute;top:3px;left:calc(50% + 5px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--brand);color:#fff;font-size:10.5px;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 2px #fff}
+  .sheet{position:fixed;inset:0;z-index:40;display:none}
+  body.more .sheet{display:block}
+  .sheet .scrim{position:absolute;inset:0;background:rgba(10,10,12,.38);animation:fade .18s}
+  .sheet .panel{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;padding:6px max(12px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));box-shadow:0 -10px 40px rgba(0,0,0,.18);animation:sheetup .24s cubic-bezier(.2,.9,.3,1)}
+  .sheet .grab{width:38px;height:5px;border-radius:3px;background:#d6d6db;margin:6px auto 12px}
+  .sheet .s-state{display:flex;align-items:center;gap:10px;padding:4px 12px 12px;font-size:13px;color:var(--muted)}
+  .sheet .s-state i{width:8px;height:8px;border-radius:50%;background:#2fbf71}.sheet .s-state i.test{background:#f0b429}
+  .sheet a,.sheet button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;width:100%;padding:14px 12px;border-radius:14px;font-size:16px;font-weight:560;cursor:pointer}
+  .sheet a:active,.sheet button:active{background:#f2f2f4}
+  .sheet .ic{width:22px;height:22px;color:var(--ink-2)}
+  .sheet .count{margin-left:auto;background:var(--brand);color:#fff;font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px}
+  .sheet form{margin:6px 0 0;border-top:1px solid var(--line);padding-top:6px}
+  .sheet form button{color:var(--brand-ink)}.sheet form .ic{color:var(--brand-ink)}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 2px}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:none;height:34px;border-radius:99px;background:#f2f2f4}
+  .search input{height:42px;font-size:16px;border-radius:12px}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .kpi{padding:14px}.kpi .k-val{font-size:25px}
+  .kpis>:last-child:nth-child(odd){grid-column:1/-1}
   .chart svg text{font-size:20px!important}.chart .lbl{font-size:21px!important}
   .ph h1{font-size:22px}
   .search{flex:1 1 100%}
   .tbl thead{display:none}
   .tbl,.tbl tbody,.tbl tr,.tbl td{display:block;width:100%}
-  .tbl tr{padding:12px 14px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:6px 10px}
+  /* Leads like a chat list: who + time, last message with ticks, status + quick actions. */
+  .tbl tr{padding:12px 14px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+  .tbl tbody tr:active{background:#f6f6f7}
   .tbl td{padding:0;border:0}
-  .tbl td.c-who{grid-column:1}.tbl td.c-status{grid-column:2;justify-self:end;align-self:center}
-  .tbl td.c-goal,.tbl td.c-src{display:inline-block;width:auto}
-  .tbl td.c-goal{grid-column:1}
-  .tbl td.c-when{grid-column:2;justify-self:end;text-align:right}
-  .tbl td.c-last,.tbl td.c-src,.tbl td.c-visit{display:none}
-  .interest{flex-direction:row;align-items:center;gap:8px}
+  .tbl td.c-who{grid-column:1;grid-row:1}.tbl td.c-when{grid-column:2;grid-row:1;justify-self:end;align-self:start;padding-top:2px;width:auto;text-align:right}
+  .tbl td.c-act{width:auto}
+  .tbl td.c-last{display:block;grid-column:1/-1;grid-row:2;padding-left:48px}
+  .tbl td.c-status{grid-column:1;grid-row:3;padding-left:48px;align-self:center}
+  .tbl td.c-act{grid-column:2;grid-row:3}
+  .tbl td.c-goal,.tbl td.c-src,.tbl td.c-visit{display:none}
+  .col-last{display:block}
+  .last{max-width:none;font-size:13.5px}
+  .who{min-width:0}.who b{font-size:15.5px}
+  .qa a{width:40px;height:40px}.qa .ic{width:19px;height:19px}
   .lead-h .actions{margin-left:0;width:100%}
-  .msg{max-width:88%}
+  .msg{max-width:86%}
+
+  /* Lead page = full-screen WhatsApp-style chat; details sit below it (ⓘ jumps there). */
+  body.chat-page{background:#efeae2}
+  body.chat-page .topbar,body.chat-page .tabbar,body.chat-page .back,body.chat-page .lead-h,body.chat-page .chat-h,body.chat-page .hint{display:none}
+  body.chat-page .main{padding:0 0 env(safe-area-inset-bottom)}
+  .m-chat-h{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;padding:calc(8px + env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 8px max(4px,env(safe-area-inset-left));min-height:58px}
+  .m-chat-h a{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;color:#fff;flex:none;-webkit-tap-highlight-color:transparent}
+  .m-chat-h a:active{background:rgba(255,255,255,.12)}
+  .m-chat-h .ic{width:22px;height:22px}
+  .m-chat-h .avatar{width:38px;height:38px;box-shadow:0 0 0 1.5px rgba(255,255,255,.15)}
+  .m-chat-h .mh-who{flex:1;min-width:0;line-height:1.2}
+  .m-chat-h .mh-who b{display:block;font-size:16.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .m-chat-h .mh-who small{display:block;font-size:12px;color:#a8a8b0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .m-chat-h a.wa{color:#25d366}
+  body.chat-page .banner.paused{margin:0;border-radius:0;padding:9px 14px;font-size:12.5px;white-space:nowrap;overflow:hidden}
+  body.chat-page .banner.paused div{overflow:hidden;text-overflow:ellipsis}
+  body.chat-page .lead-grid{display:flex;flex-direction:column;gap:0}
+  body.chat-page .lead-grid>*{min-width:0;width:100%}
+  body.chat-page .main{overflow-x:hidden}
+  body.chat-page .chatcard{order:-1;border:0;border-radius:0;box-shadow:none;min-height:0;height:calc(100dvh - 58px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+  body.chat-page.paused-chat .chatcard{height:calc(100dvh - 58px - 38px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+  body.chat-page .chat{padding:12px 10px}
+  body.chat-page .side-stack{padding:16px 14px 28px;background:var(--bg);scroll-margin-top:66px}
+  body.chat-page .composer{background:#f0f2f5;border-top:0;padding:8px max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left));gap:8px}
+  body.chat-page .composer textarea{border:0;border-radius:22px;padding:11px 16px;font-size:16px;min-height:44px;box-shadow:0 1px 1px rgba(0,0,0,.06)}
+  body.chat-page .composer .btn.send{width:46px;height:46px;padding:0;border-radius:50%;justify-content:center}
+  body.chat-page .composer .btn.send .lbl{display:none}
 }
+@keyframes sheetup{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 `;
 
 const SCRIPT = `
 document.querySelectorAll('[data-menu]').forEach(b=>b.addEventListener('click',()=>document.body.classList.toggle('menu')));
+document.querySelectorAll('[data-more]').forEach(b=>b.addEventListener('click',()=>document.body.classList.toggle('more')));
+addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('more');});
 // Live: reload when a new message or lead arrives, unless the person is typing.
 (function(){
   if(document.querySelector('[data-no-refresh]'))return; // forms with pasted keys: never reload under the person
@@ -405,15 +502,16 @@ document.querySelectorAll('[data-menu]').forEach(b=>b.addEventListener('click',(
 })();
 `;
 
-export function layout({ title, active = '', body, counts = {}, status = {}, toast = '' }) {
+export function layout({ title, active = '', body, counts = {}, status = {}, toast = '', bodyClass = '' }) {
   const left = status.setupLeft ?? 0;
+  const tab = (href, keys, ic, label, count) => `<a href="${href}" class="${keys.includes(active) ? 'on' : ''}"${keys.includes(active) ? ' aria-current="page"' : ''}>${icon(ic)}${label}${count ? `<span class="badge">${count}</span>` : ''}</a>`;
   const nav = (href, key, ic, label, count, hot) => `<a href="${href}" class="${active === key ? 'on' : ''}">${icon(ic)}${label}${count ? `<span class="count${hot ? '' : ' quiet'}">${count}</span>` : ''}</a>`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#0f0f10">
 <title>${esc(title)} · Body Temple</title>
 <link rel="icon" href="/assets/img/logo.png" type="image/png">
-<style>${CSS}</style></head><body>
+<style>${CSS}</style></head><body class="${esc(bodyClass)}">
 <aside class="side" aria-label="Main">
   <div class="brand"><img class="mark logo" src="/assets/img/logo.png" alt=""><span><b>BODY TEMPLE <em>GYM</em></b><small>Lead desk</small></span></div>
   <nav class="nav">
@@ -436,9 +534,25 @@ export function layout({ title, active = '', body, counts = {}, status = {}, toa
   </div>
 </aside>
 <main class="main">
-  <div class="topbar"><button data-menu aria-label="Menu">${icon('menu')}</button><div class="brand"><img class="mark logo" src="/assets/img/logo.png" alt=""><span><b style="color:#fff">BODY TEMPLE <em>GYM</em></b></span></div></div>
+  <div class="topbar"><div class="brand"><img class="mark logo" src="/assets/img/logo.png" alt=""><span><b style="color:#fff">BODY TEMPLE <em>GYM</em></b></span></div><span class="tb-state"><i class="${status.live ? '' : 'test'}"></i>${status.live ? 'Live' : 'Not live'}</span></div>
   ${body}
 </main>
+<nav class="tabbar" aria-label="Main">
+  ${tab('/admin', ['dashboard'], 'home', 'Home')}
+  ${tab('/admin?tab=all#leads', ['all', 'new'], 'users', 'Leads')}
+  ${tab('/admin?tab=call#leads', ['call'], 'phone', 'Calls', counts.call)}
+  ${tab('/admin?tab=trial#leads', ['trial'], 'calendar', 'Trials')}
+  <button type="button" data-more class="${['setup', 'gym'].includes(active) ? 'on' : ''}" aria-label="More">${icon('more')}More${left ? `<span class="badge">${left}</span>` : ''}</button>
+</nav>
+<div class="sheet" role="dialog" aria-label="More"><div class="scrim" data-more></div><div class="panel">
+  <div class="grab"></div>
+  <div class="s-state"><i class="${status.live ? '' : 'test'}"></i><span><b>${status.live ? 'Bot is live' : left ? 'Not live yet' : 'Test mode'}</b> ${esc(status.detail ?? '')}</span></div>
+  <a href="/admin/leads.xlsx">${icon('download')}Download Excel</a>
+  <a href="/admin/gym">${icon('gym')}Gym details</a>
+  <a href="/admin/setup">${icon('settings')}Setup${left ? `<span class="count">${left} left</span>` : ''}</a>
+  <a href="/" target="_blank" rel="noopener">${icon('spark')}Website ↗</a>
+  <form method="post" action="/admin/logout"><button>${icon('logout')}Log out</button></form>
+</div></div>
 ${toast ? `<div class="toast" role="status">${icon('check')}${esc(toast)}</div>` : ''}
 <script>${SCRIPT}</script>
 </body></html>`;

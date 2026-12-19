@@ -4,7 +4,7 @@ import { formatPhone, normalizePhone } from '../phone.js';
 import { statusOf, STAGE_LABELS } from '../leads/columns.js';
 import { excelBuffer } from '../leads/excel.js';
 import { requireLogin, sameOrigin, startSession, endSession, checkPassword, tooManyFails, recordFail, safeNext, requireSetupPin, checkSetupPin, unlockSetup, lockSetup, setupPinOn } from './auth.js';
-import { esc, icon, avatar, ago, fmtDateTime, fmtTime, dayKey, layout, statusPill } from './ui.js';
+import { esc, icon, avatar, ago, fmtDateTime, fmtTime, dayKey, layout, statusPill, ticks } from './ui.js';
 import { loginPage } from './login-page.js';
 import { setupChecks } from '../setup.js';
 import { mountSetupPages } from './setup-pages.js';
@@ -28,8 +28,11 @@ function tagsOf(c, today) {
 }
 
 const nameOf = (c) => c.lead.name || c.profileName || formatPhone(c.phone);
-const lastUser = (c) => [...c.messages].reverse().find((m) => m.role === 'user');
 const isAd = (c) => /ad/i.test(c.source);
+const SHORT_STATUS = { 'Needs call (handed to staff)': 'Needs a call', 'Trial / visit booked': 'Trial booked' };
+/** One line for the leads list, like a chat list: "📄 Brochure", "🎤 Voice note", or the text. */
+const preview = (m) => (m.text === '[Brochure PDF sent]' ? '📄 Brochure PDF'
+  : m.type === 'audio' ? '🎤 Voice note' : m.type === 'image' ? '📷 Photo' : String(m.text ?? '').replace(/\s+/g, ' '));
 
 /** Leads per day for the last 14 days: one dark bar for today, grey before. */
 function trendChart(all) {
@@ -116,7 +119,7 @@ function pipeline(all) {
 
 function leadRow(c, today) {
   const l = c.lead;
-  const last = lastUser(c);
+  const lastMsg = c.messages.at(-1);
   const q = [nameOf(c), c.profileName, c.phone, formatPhone(c.phone), l.goal, l.planInterest, c.source, c.adHeadline, c.leadId, l.summary].join(' ').toLowerCase();
   return `<tr data-tags="${tagsOf(c, today).join(' ')}" data-q="${esc(q)}" data-href="/admin/c/${c.phone}">
     <td class="c-who"><a class="who" href="/admin/c/${c.phone}">${avatar(nameOf(c), c.phone)}<span><b>${esc(nameOf(c))}${c.paused || l.needsFollowup ? '<span class="flag" title="Needs a call"></span>' : ''}</b><small class="num">${esc(formatPhone(c.phone))}</small></span></a></td>
@@ -124,8 +127,9 @@ function leadRow(c, today) {
     <td class="c-goal">${l.goal || l.planInterest ? `<div class="interest">${l.goal ? `<span class="chip">${esc(l.goal)}</span>` : ''}${l.planInterest ? `<small>${esc(l.planInterest)}</small>` : ''}</div>` : '<span class="when">—</span>'}</td>
     <td class="c-visit">${esc(l.visitDateTime) || '<span class="when">—</span>'}</td>
     <td class="c-src"><span class="src${isAd(c) ? ' ad' : ''}" title="${esc(c.adHeadline)}">${icon(isAd(c) ? 'megaphone' : 'chat')}${isAd(c) ? 'Meta ad' : esc(c.source)}</span></td>
-    <td class="c-last col-last"><div class="last">${esc(last?.text ?? '')}</div></td>
+    <td class="c-last col-last"><div class="last last-line">${lastMsg ? `${ticks(lastMsg)}<span class="txt">${esc(preview(lastMsg))}</span>` : ''}</div></td>
     <td class="c-when"><span class="when" title="${esc(fmtDateTime(c.updatedAt))}">${ago(c.updatedAt)}</span></td>
+    <td class="c-act"><div class="qa"><a class="wa" href="https://wa.me/${c.phone}" target="_blank" rel="noopener" aria-label="Open ${esc(nameOf(c))} in WhatsApp" title="Open in WhatsApp">${icon('whatsapp')}</a><a href="tel:+${c.phone}" aria-label="Call ${esc(nameOf(c))}" title="Call">${icon('phone')}</a></div></td>
   </tr>`;
 }
 
@@ -150,8 +154,7 @@ function renderMessage(m, prevDay) {
     body = esc(m.text);
   }
   const tag = m.role === 'bot' ? `<div class="who-tag">${icon('bot')}Bot</div>` : m.role === 'staff' ? `<div class="who-tag">${icon('users')}Team</div>` : '';
-  const ticks = m.role !== 'user' && !m.failed ? icon('check') : '';
-  return `${sep}<div class="msg ${m.role}${m.failed ? ' failed' : ''}">${tag}${body}<div class="t">${fmtTime(m.at)}${ticks}</div>${m.failed ? `<div class="err">Not delivered: ${esc(m.failed)}</div>` : ''}</div>`;
+  return `${sep}<div class="msg ${m.role}${m.failed ? ' failed' : ''}">${tag}${body}<div class="t">${fmtTime(m.at)}${ticks(m)}</div>${m.failed ? `<div class="err">Not delivered: ${esc(m.failed)}</div>` : ''}</div>`;
 }
 
 export function createAdminRouter({ bot, store, gym, fetchImpl }) {
@@ -276,7 +279,7 @@ export function createAdminRouter({ bot, store, gym, fetchImpl }) {
           <label class="search">${icon('search')}<span class="sr">Search leads</span><input type="search" placeholder="Search name, phone, goal…" data-search></label>
         </div>
         ${all.length ? `<div style="overflow-x:auto"><table class="tbl">
-          <thead><tr><th>Lead</th><th>Status</th><th>Interest</th><th>Visit / trial</th><th>Source</th><th class="col-last">Last message</th><th>Active</th></tr></thead>
+          <thead><tr><th>Lead</th><th>Status</th><th>Interest</th><th>Visit / trial</th><th>Source</th><th class="col-last">Last message</th><th>Active</th><th class="c-act"><span class="sr">Quick actions</span></th></tr></thead>
           <tbody>${rows}</tbody></table></div>
           <div class="empty" data-none hidden>${icon('search')}<b>No leads match</b>Try another tab or search.</div>`
     : `<div class="empty">${icon('chat')}<b>No leads yet</b>They appear here the moment someone messages the gym's WhatsApp number.</div>`}
@@ -330,7 +333,16 @@ export function createAdminRouter({ bot, store, gym, fetchImpl }) {
 
     res.send(layout({
       title: nameOf(c), active: '', counts: counts(), status: status(), toast: TOASTS[req.query.ok],
+      bodyClass: `chat-page${c.paused ? ' paused-chat' : ''}`,
       body: `
+      <header class="m-chat-h">
+        <a href="/admin#leads" aria-label="Back to leads">${icon('back')}</a>
+        ${avatar(nameOf(c), c.phone)}
+        <div class="mh-who"><b>${esc(nameOf(c))}</b><small class="num">${esc(SHORT_STATUS[statusOf(c)] ?? statusOf(c))} · ${esc(formatPhone(c.phone))}</small></div>
+        <a class="wa" href="https://wa.me/${c.phone}" target="_blank" rel="noopener" aria-label="Open in WhatsApp">${icon('whatsapp')}</a>
+        <a href="tel:+${c.phone}" aria-label="Call">${icon('phone')}</a>
+        <a href="#info" aria-label="Lead details">${icon('info')}</a>
+      </header>
       <a class="back" href="/admin#leads">${icon('back')}All leads</a>
       <div class="lead-h">
         ${avatar(nameOf(c), c.phone, 'lg')}
@@ -338,13 +350,13 @@ export function createAdminRouter({ bot, store, gym, fetchImpl }) {
           <div class="meta"><span class="num">${esc(formatPhone(c.phone))}</span><span>·</span><span>${esc(c.leadId)}</span><span>·</span><span>since ${esc(fmtDateTime(c.createdAt))}</span>${statusPill(c, statusOf(c))}</div></div>
         <div class="actions">
           <a class="btn dark" href="tel:+${c.phone}">${icon('phone')}Call</a>
-          <a class="btn" href="https://wa.me/${c.phone}" target="_blank" rel="noopener">${icon('chat')}WhatsApp</a>
+          <a class="btn wa" href="https://wa.me/${c.phone}" target="_blank" rel="noopener">${icon('whatsapp')}WhatsApp</a>
           ${pauseForm}
         </div>
       </div>
       ${c.paused ? `<div class="banner paused">${icon('pause')}<div><b>The bot is paused for this chat.</b> ${esc(c.pauseReason)}${resumesAt ? ` · It resumes by itself ${esc(fmtDateTime(resumesAt))}.` : ''}</div></div>` : ''}
       <div class="lead-grid">
-        <div class="side-stack">
+        <div class="side-stack" id="info">
           <div class="card"><div class="card-h"><h2>Details</h2><small>Collected by the bot</small></div><div class="card-b"><div class="facts">
             ${fact('Goal', l.goal)}${fact('Plan', l.planInterest)}
             ${fact('Preferred time', l.preferredTime)}${fact('Visit / trial', l.visitDateTime)}
@@ -364,7 +376,7 @@ export function createAdminRouter({ bot, store, gym, fetchImpl }) {
           <div class="chat-h">${icon('chat')}<b>WhatsApp chat</b><span>${c.messages.length} messages</span><span class="live"><i></i>Live</span></div>
           <div class="chat" data-chat>${msgs || '<div class="day">No messages yet</div>'}</div>
           ${windowOpen
-    ? `<form class="composer" method="post" action="/admin/c/${c.phone}/reply"><textarea name="text" rows="1" required maxlength="4000" placeholder="Reply as Body Temple…" data-composer></textarea><button class="btn red">${icon('send')}Send</button></form>
+    ? `<form class="composer" method="post" action="/admin/c/${c.phone}/reply"><textarea name="text" rows="1" required maxlength="4000" placeholder="Reply as Body Temple…" data-composer></textarea><button class="btn send" aria-label="Send">${icon('send')}<span class="lbl">Send</span></button></form>
              <div class="hint">Sent from the gym's WhatsApp number. The bot pauses for this chat when you reply. ⌘/Ctrl + Enter to send.</div>`
     : `<div class="composer-note">${icon('alert')}<span>It's been more than 24 hours since ${esc(nameOf(c))} last wrote, so WhatsApp only allows pre-approved templates. Call them, or message them from a phone.</span></div>`}
         </div>
@@ -374,7 +386,7 @@ export function createAdminRouter({ bot, store, gym, fetchImpl }) {
         const t=document.querySelector('[data-composer]');if(!t)return;
         const fit=()=>{t.style.height='auto';t.style.height=Math.min(t.scrollHeight,160)+'px';};t.addEventListener('input',fit);
         t.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();t.form.requestSubmit();}});
-        t.form.addEventListener('submit',()=>{const b=t.form.querySelector('button');b.disabled=true;b.lastChild.textContent='Sending…';});
+        t.form.addEventListener('submit',()=>{const b=t.form.querySelector('button');b.disabled=true;b.querySelector('.lbl').textContent='Sending…';});
       })();
       </script>`,
     }));
