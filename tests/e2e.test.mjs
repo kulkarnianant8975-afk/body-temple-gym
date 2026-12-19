@@ -321,6 +321,8 @@ test('WhatsApp ticks: sent → delivered → read from Meta\'s status updates; a
   const list = await (await fetch(`${base}/admin`, { headers: auth })).text();
   assert.match(list, /class="qa"><a class="wa" href="https:\/\/wa.me\/919833344455"/);
   assert.match(list, /<nav class="tabbar"/);
+  const { CSS_FOR_TESTS } = await import('../src/admin/ui.js');
+  assert.match(CSS_FOR_TESTS, /\[hidden\]\{display:none!important\}/, 'filtered-out rows stay hidden on phones (rows use display:grid there)');
 });
 
 test('team can set status, follow-up and notes; Excel shows them', async () => {

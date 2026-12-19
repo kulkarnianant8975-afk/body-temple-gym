@@ -16,6 +16,8 @@ const TABS = [
   ['trial', 'Trial booked'], ['joined', 'Joined'], ['lost', 'Not interested'],
 ];
 
+const listTitle = (k) => (k === 'all' ? 'All leads' : TABS.find(([x]) => x === k)?.[1] ?? 'Leads');
+
 function tagsOf(c, today) {
   const t = ['all'];
   if (c.paused || c.lead.needsFollowup) t.push('call');
@@ -255,13 +257,15 @@ export function createAdminRouter({ bot, store, gym, fetchImpl }) {
 
     res.send(layout({
       title: 'Dashboard', active: req.query.tab ? tab : 'dashboard', counts: c, status: st, toast: TOASTS[req.query.ok],
+      // Phones: Home = the overview; Leads / Calls / Trials = straight to that list.
+      bodyClass: req.query.tab ? 'list-view' : 'home-view',
       body: `
       ${st.setupLeft ? `<div class="setup-banner">${icon('alert')}<div><b>The bot is not answering leads yet.</b> ${st.setupLeft} setup step${st.setupLeft === 1 ? '' : 's'} left.</div><a class="btn" href="/admin/setup">Finish setup</a></div>` : ''}
-      <div class="ph"><div><h1>Leads</h1><p>${dateLine}</p></div>
+      <div class="ph"><div><h1 data-title>${req.query.tab ? esc(listTitle(tab)) : 'Leads'}</h1><p>${dateLine}</p></div>
         <div class="actions"><a class="btn" href="/admin/leads.xlsx">${icon('download')}Excel</a></div></div>
 
       <section class="kpis" aria-label="Summary">
-        ${kpi('users', 'Total leads', c.all, `${trend.week} this week${trend.prevWeek || trend.week ? ` · ${delta >= 0 ? '+' : ''}${delta} vs last` : ''}`)}
+        ${kpi('users', 'Total leads', c.all, `${trend.week} this week${trend.prevWeek || trend.week ? ` · ${delta >= 0 ? '+' : ''}${delta} vs last` : ''}`, '', '/admin?tab=all#leads')}
         ${kpi('spark', 'New today', c.today, `${newYesterday} yesterday`, '', '/admin?tab=new#leads')}
         ${kpi('phone', 'Needs a call', c.call, c.call ? 'Waiting for the team' : 'All caught up', c.call ? 'alert' : '', '/admin?tab=call#leads')}
         ${kpi('calendar', 'Trials booked', c.trial, 'Visits and free trials', '', '/admin?tab=trial#leads')}
@@ -275,7 +279,7 @@ export function createAdminRouter({ bot, store, gym, fetchImpl }) {
 
       <section class="card" id="leads" aria-label="Lead list">
         <div class="toolbar">
-          <div class="tabs" role="tablist">${TABS.map(([k, label]) => `<button class="tab${k === tab ? ' on' : ''}${k === 'call' && tabCount('call') ? ' hot' : ''}" role="tab" data-tab="${k}" aria-selected="${k === tab}">${label}<span class="c num">${tabCount(k)}</span></button>`).join('')}</div>
+          <div class="tabs" role="tablist">${TABS.map(([k, label]) => `<button class="tab${k === tab ? ' on' : ''}${k === 'call' && tabCount('call') ? ' hot' : ''}" role="tab" data-tab="${k}" data-title="${esc(listTitle(k))}" aria-selected="${k === tab}">${label}<span class="c num">${tabCount(k)}</span></button>`).join('')}</div>
           <label class="search">${icon('search')}<span class="sr">Search leads</span><input type="search" placeholder="Search name, phone, goal…" data-search></label>
         </div>
         ${all.length ? `<div style="overflow-x:auto"><table class="tbl">
@@ -293,8 +297,13 @@ export function createAdminRouter({ bot, store, gym, fetchImpl }) {
           if(none)none.hidden=shown>0||!rows.length;}
         document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.tab;
           document.querySelectorAll('[data-tab]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b);});
-          history.replaceState(null,'',tab==='all'?'/admin#leads':'/admin?tab='+tab+'#leads');apply();}));
+          history.replaceState(null,'','/admin?tab='+tab+'#leads');
+          const h=document.querySelector('[data-title]');if(h&&document.body.classList.contains('list-view'))h.textContent=b.dataset.title;
+          const bar=({call:'call',trial:'trial'})[tab]||'all';
+          document.querySelectorAll('.tabbar [data-keys]').forEach(a=>{const on=a.dataset.keys.split(' ').includes(bar);a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');});
+          apply();}));
         input&&input.addEventListener('input',apply);
+        const onChip=document.querySelector('.tab.on');if(onChip&&onChip.parentElement.scrollWidth>onChip.parentElement.clientWidth)onChip.parentElement.scrollLeft=onChip.offsetLeft-16;
         rows.forEach(r=>r.addEventListener('click',e=>{if(!e.target.closest('a'))location.href=r.dataset.href;}));
         apply();
       })();

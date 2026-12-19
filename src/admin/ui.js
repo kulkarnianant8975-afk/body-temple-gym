@@ -109,6 +109,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .ic{width:18px;height:18px;flex:none}
 .num{font-variant-numeric:tabular-nums}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+[hidden]{display:none!important}
 
 /* shell */
 .side{position:fixed;inset:0 auto 0 0;width:var(--side);background:var(--ink);color:#d8d8dd;display:flex;flex-direction:column;padding:22px 14px;z-index:20}
@@ -431,6 +432,11 @@ details.how ol{margin:10px 0 0;padding-left:20px;color:var(--ink-2);font-size:13
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .kpi{padding:14px}.kpi .k-val{font-size:25px}
   .kpis>:last-child:nth-child(odd){grid-column:1/-1}
+  /* Each bottom tab is its own screen: Home = overview, the others = just the list. */
+  body.home-view #leads{display:none}
+  body.list-view .kpis,body.list-view .grid2,body.list-view .ph .actions{display:none}
+  body.list-view .ph{margin-bottom:14px}
+  #leads{scroll-margin-top:calc(70px + env(safe-area-inset-top))}
   .chart svg text{font-size:20px!important}.chart .lbl{font-size:21px!important}
   .ph h1{font-size:22px}
   .search{flex:1 1 100%}
@@ -504,7 +510,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remov
 
 export function layout({ title, active = '', body, counts = {}, status = {}, toast = '', bodyClass = '' }) {
   const left = status.setupLeft ?? 0;
-  const tab = (href, keys, ic, label, count) => `<a href="${href}" class="${keys.includes(active) ? 'on' : ''}"${keys.includes(active) ? ' aria-current="page"' : ''}>${icon(ic)}${label}${count ? `<span class="badge">${count}</span>` : ''}</a>`;
+  const tab = (href, keys, ic, label, count) => `<a href="${href}" data-keys="${keys.join(' ')}" class="${keys.includes(active) ? 'on' : ''}"${keys.includes(active) ? ' aria-current="page"' : ''}>${icon(ic)}${label}${count ? `<span class="badge">${count}</span>` : ''}</a>`;
   const nav = (href, key, ic, label, count, hot) => `<a href="${href}" class="${active === key ? 'on' : ''}">${icon(ic)}${label}${count ? `<span class="count${hot ? '' : ' quiet'}">${count}</span>` : ''}</a>`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -539,9 +545,9 @@ export function layout({ title, active = '', body, counts = {}, status = {}, toa
 </main>
 <nav class="tabbar" aria-label="Main">
   ${tab('/admin', ['dashboard'], 'home', 'Home')}
-  ${tab('/admin?tab=all#leads', ['all', 'new'], 'users', 'Leads')}
-  ${tab('/admin?tab=call#leads', ['call'], 'phone', 'Calls', counts.call)}
-  ${tab('/admin?tab=trial#leads', ['trial'], 'calendar', 'Trials')}
+  ${tab('/admin?tab=all', ['all', 'new', 'interested', 'joined', 'lost'], 'users', 'Leads')}
+  ${tab('/admin?tab=call', ['call'], 'phone', 'Calls', counts.call)}
+  ${tab('/admin?tab=trial', ['trial'], 'calendar', 'Trials')}
   <button type="button" data-more class="${['setup', 'gym'].includes(active) ? 'on' : ''}" aria-label="More">${icon('more')}More${left ? `<span class="badge">${left}</span>` : ''}</button>
 </nav>
 <div class="sheet" role="dialog" aria-label="More"><div class="scrim" data-more></div><div class="panel">
@@ -558,3 +564,4 @@ ${toast ? `<div class="toast" role="status">${icon('check')}${esc(toast)}</div>`
 </body></html>`;
 }
 
+export const CSS_FOR_TESTS = CSS;
