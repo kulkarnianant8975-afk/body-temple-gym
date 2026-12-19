@@ -28,7 +28,7 @@ const { createApp } = await import('../src/app.js');
 const wa = await import('../src/whatsapp.js');
 const ExcelJS = (await import('exceljs')).default;
 
-let server; let base; let store; let bot; let leads;
+let server; let base; let store; let bot; let leads; let gymRef;
 const OWNER = '919999999999';
 const auth = { Authorization: `Basic ${Buffer.from('admin:pw').toString('base64')}` };
 
@@ -36,6 +36,7 @@ before(async () => {
   store = new Store(config.dataDir);
   leads = createLeadSync({ store, config });
   const gym = loadGym(config.gymConfigFile);
+  gymRef = gym;
   bot = createBot({ store, wa, ai: createFakeAI(), leads, gym });
   const app = createApp({ bot, store, wa, gym });
   await new Promise((r) => { server = app.listen(0, '127.0.0.1', r); });
@@ -365,6 +366,34 @@ test('privacy page: real details, legal name, data deletion; linked from the web
   const site = renderSite(real);
   assert.match(site, /href="\/privacy"/);
   assert.match(site, /a unit of Shiv Keshar Family Health Club/);
+});
+
+test('welcome message set: a new lead gets the welcome, then the brochure, and the owner is alerted', async () => {
+  gymRef.welcomeMessage = '{greeting}! 🙏\nWelcome to *Body Temple Gym*.';
+  try {
+    wa.clearOutbox();
+    await say('919811111222', 'Hi, gym details please');
+    const out = sentTo('919811111222');
+    assert.deepEqual(out.map((m) => m.kind), ['text', 'document'], 'welcome first, then the PDF, nothing else');
+    assert.match(out[0].body ?? out[0].text ?? JSON.stringify(out[0]), /Good (morning|afternoon|evening)! 🙏\nWelcome to \*Body Temple Gym\*/);
+    assert.ok(wa.getOutbox().some((m) => m.to === OWNER), 'owner hears about the new lead');
+    // The next message is answered normally (AI), without a second welcome or brochure.
+    wa.clearOutbox();
+    await say('919811111222', 'what are the timings?');
+    const next = sentTo('919811111222');
+    assert.deepEqual(next.map((m) => m.kind), ['text']);
+    assert.doesNotMatch(JSON.stringify(next), /Welcome to/);
+  } finally {
+    delete gymRef.welcomeMessage;
+  }
+});
+
+test('the real welcome message uses only the gym\'s own details', () => {
+  const real = loadGym(new URL('../config/gym.json', import.meta.url).pathname);
+  assert.match(real.welcomeMessage, /^\{greeting\}! 🙏/);
+  assert.match(real.welcomeMessage, /Body Temple Gym/);
+  assert.match(real.welcomeMessage, /6 AM – 12 PM & 5 PM – 10 PM/);
+  assert.match(real.welcomeMessage, /Basmat Road, Parbhani/);
 });
 
 test('the shipped brochure is the gym\'s own posters, not a sample', async () => {

@@ -168,6 +168,27 @@ export function createBot({ store, wa, ai, leads, gym }) {
     }
   }
 
+  /** The welcome message from Gym details, with {greeting} → Good morning/afternoon/evening (gym's time). */
+  function welcomeText() {
+    const t = String(withoutPlaceholders(gym).welcomeMessage ?? '').trim();
+    if (!t) return '';
+    const h = Number(new Intl.DateTimeFormat('en-GB', { timeZone: config.timezone, hour: 'numeric', hourCycle: 'h23' }).format(new Date()));
+    return t.replaceAll('{greeting}', h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening');
+  }
+
+  async function sendBrochure(conv, phone) {
+    const brochure = brochureInfo();
+    if (!brochure.ready) {
+      log.warn(`No brochure to send (${brochure.reason}); lead ${conv.leadId} did not get one. Upload it on the Setup page.`);
+      return false;
+    }
+    const ok = await send(conv, '[Brochure PDF sent]', () => wa.sendDocument(phone, {
+      file: brochure.file, filename: config.brochure.filename, caption: config.brochure.caption,
+    }));
+    if (ok) conv.brochureSentAt = now();
+    return ok;
+  }
+
   function fallbackReply(conv) {
     const lastBot = [...conv.messages].reverse().find((m) => m.role === 'bot');
     const text = `Thanks for messaging ${withoutPlaceholders(gym).name || 'us'}! 🙏 Our team will get back to you shortly.`;
@@ -224,6 +245,18 @@ export function createBot({ store, wa, ai, leads, gym }) {
       return finish();
     }
 
+    // The gym's own welcome message answers the first message, then the brochure
+    // follows. No AI is needed for this; later messages go to the AI as usual.
+    const welcome = !conv.welcomedAt && welcomeText();
+    if (welcome) {
+      conv.welcomedAt = now();
+      await send(conv, welcome, () => wa.sendText(phone, welcome));
+      if (!conv.brochureSentAt) await sendBrochure(conv, phone);
+      finish();
+      if (isNew) await alertOwner(['new'], conv, '');
+      return;
+    }
+
     const prevStage = conv.lead.stage;
     const history = conv.messages.slice(0, -entries.length).filter((m) => !m.failed);
     let r;
@@ -245,17 +278,7 @@ export function createBot({ store, wa, ai, leads, gym }) {
     const recentlySent = conv.brochureSentAt && Date.now() - Date.parse(conv.brochureSentAt) < 10 * 60_000;
     const brochureDue = !r.opt_out && !r.aiFailed && !recentlySent
       && ((config.brochure.trigger === 'first_message' && !conv.brochureSentAt) || r.send_brochure);
-    if (brochureDue) {
-      const brochure = brochureInfo();
-      if (brochure.ready) {
-        const ok = await send(conv, '[Brochure PDF sent]', () => wa.sendDocument(phone, {
-          file: brochure.file, filename: config.brochure.filename, caption: config.brochure.caption,
-        }));
-        if (ok) conv.brochureSentAt = now();
-      } else {
-        log.warn(`No brochure to send (${brochure.reason}); lead ${conv.leadId} did not get one. Upload it on the Setup page.`);
-      }
-    }
+    if (brochureDue) await sendBrochure(conv, phone);
 
     const alerts = [];
     if (isNew) alerts.push('new');

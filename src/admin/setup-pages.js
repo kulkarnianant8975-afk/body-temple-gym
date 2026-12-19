@@ -322,6 +322,10 @@ function gymForm(gym, error = '') {
     ${error ? `<div class="note bad" role="alert">${icon('alert')}<span>${esc(error)}</span></div>` : ''}
     ${gaps.length ? `<div class="note warn">${icon('alert')}<span>${esc(gaps.join(' '))}</span></div>` : ''}
     <form class="gform" method="post" action="/admin/gym">
+      <section class="card"><div class="card-h"><h2>WhatsApp welcome</h2><small>The first reply to every new enquiry; the brochure PDF is sent right after it</small></div>
+        <div class="card-b"><div class="fgrid"><div class="wide"><label class="f" for="g-welcomeMessage">Welcome message</label>
+          <textarea class="fi" id="g-welcomeMessage" name="welcomeMessage" rows="14" maxlength="1500">${esc(isTodo(gym.welcomeMessage) ? '' : (gym.welcomeMessage ?? ''))}</textarea>
+          <span class="help">{greeting} becomes Good morning / Good afternoon / Good evening. *Text between stars* shows in bold on WhatsApp. Leave empty to let the AI write the first reply instead.</span></div></div></div></section>
       <section class="card"><div class="card-h"><h2>Basics</h2><small>Shown when people ask where you are</small></div>
         <div class="card-b"><div class="fgrid">${TEXT.map(([k, l, w]) => text(k, l, w)).join('')}${piped('contacts')}${list('slogans')}</div></div></section>
       <section class="card"><div class="card-h"><h2>Prices and plans</h2><small>Write prices exactly as you quote them, e.g. ₹1,500</small></div>
@@ -339,6 +343,7 @@ function gymFromForm(body, gym) {
   const lines = (k) => String(body[k] ?? '').split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 40).map((x) => x.slice(0, 400));
   const next = { ...withoutPlaceholders(gym) };
   for (const [k] of [...TEXT, ...MORE]) next[k] = one(k);
+  next.welcomeMessage = String(body.welcomeMessage ?? '').replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 1500);
   for (const k of Object.keys(LISTS)) next[k] = lines(k);
   for (const [k, [, , , fromCells]] of Object.entries(PIPED)) {
     next[k] = lines(k).map((l) => fromCells(l.split('|').map((c) => c.trim()))).map((o) => Object.fromEntries(Object.entries(o).map(([a, b]) => [a, b ?? ''])));
