@@ -67,7 +67,44 @@ export function startSession(req, res, user = config.admin.user) {
   });
 }
 
-export const endSession = (res) => res.clearCookie(COOKIE, { path: '/admin' });
+export const endSession = (res) => { res.clearCookie(COOKIE, { path: '/admin' }); res.clearCookie(PIN_COOKIE, { path: '/admin' }); };
+
+// ─── Setup PIN: a second lock on the Setup page, where the keys are ─────────
+const PIN_COOKIE = 'bt_setup';
+const PIN_HOURS = 2;
+export const setupPinOn = () => /^[0-9a-f]+:[0-9a-f]+$/.test(String(config.admin.setupPinHash ?? ''));
+
+export function checkSetupPin(pin) {
+  if (!setupPinOn()) return true;
+  const [salt, hash] = config.admin.setupPinHash.split(':');
+  const want = Buffer.from(hash, 'hex');
+  const got = crypto.scryptSync(String(pin ?? '').trim(), Buffer.from(salt, 'hex'), want.length);
+  return crypto.timingSafeEqual(want, got);
+}
+
+const pinSig = (payload) => crypto.createHmac('sha256', key()).update(`pin:${config.admin.setupPinHash}:${payload}`).digest('base64url');
+
+export function unlockSetup(req, res) {
+  const payload = String(Date.now() + PIN_HOURS * 3600_000);
+  res.cookie(PIN_COOKIE, `${payload}.${pinSig(payload)}`, {
+    httpOnly: true, sameSite: 'strict', secure: req.secure, path: '/admin', maxAge: PIN_HOURS * 3600_000,
+  });
+}
+
+export const lockSetup = (res) => res.clearCookie(PIN_COOKIE, { path: '/admin' });
+
+function setupUnlocked(req) {
+  const raw = (req.get('cookie') ?? '').split(/;\s*/).find((c) => c.startsWith(`${PIN_COOKIE}=`));
+  const [payload, sig] = raw ? decodeURIComponent(raw.slice(PIN_COOKIE.length + 1)).split('.') : [];
+  return Boolean(payload && sig && safeEqual(sig, pinSig(payload)) && Number(payload) > Date.now());
+}
+
+/** Setup pages need the PIN too (when one is set); otherwise → the PIN page. */
+export function requireSetupPin(req, res, next) {
+  if (!setupPinOn() || setupUnlocked(req)) return next();
+  if (req.method !== 'GET') return res.status(403).type('text').send('Setup is locked. Enter the Setup PIN first.');
+  res.redirect(303, `/admin/setup-pin?next=${encodeURIComponent(req.originalUrl)}`);
+}
 
 /** Logged in by cookie (browser) or Basic header (scripts). Otherwise → login page. */
 export function requireLogin(req, res, next) {

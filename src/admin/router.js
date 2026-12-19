@@ -3,7 +3,7 @@ import { config } from '../config.js';
 import { formatPhone, normalizePhone } from '../phone.js';
 import { statusOf, STAGE_LABELS } from '../leads/columns.js';
 import { excelBuffer } from '../leads/excel.js';
-import { requireLogin, sameOrigin, startSession, endSession, checkPassword, tooManyFails, recordFail, safeNext } from './auth.js';
+import { requireLogin, sameOrigin, startSession, endSession, checkPassword, tooManyFails, recordFail, safeNext, requireSetupPin, checkSetupPin, unlockSetup, lockSetup, setupPinOn } from './auth.js';
 import { esc, icon, avatar, ago, fmtDateTime, fmtTime, dayKey, layout, statusPill } from './ui.js';
 import { loginPage } from './login-page.js';
 import { setupChecks } from '../setup.js';
@@ -201,6 +201,36 @@ export function createAdminRouter({ bot, store, gym, fetchImpl }) {
 
   // The public website with the sample values filled in, for staff only.
   r.get('/website', (_req, res) => res.send(renderSite(gym, { sample: true })));
+
+  // The Setup page holds the WhatsApp and AI keys: it needs the Setup PIN as well.
+  const pinPage = (next, error = '') => layout({
+    title: 'Setup is locked', active: 'setup', counts: counts(), status: status(),
+    body: `<div data-no-refresh></div><div class="ph"><div><h1>Setup is locked</h1><p>The Setup page holds the WhatsApp and AI keys. Enter the 6-digit Setup PIN to open it.</p></div></div>
+      ${error ? `<div class="note bad" role="alert">${icon('alert')}<span>${esc(error)}</span></div>` : ''}
+      <section class="card" style="max-width:420px"><div class="card-b">
+        <form method="post" action="/admin/setup-pin">
+          <input type="hidden" name="next" value="${esc(next)}">
+          <label class="f" for="pin">Setup PIN</label>
+          <input class="fi" id="pin" name="pin" inputmode="numeric" autocomplete="off" pattern="[0-9]{6}" maxlength="6" placeholder="6 digits" required autofocus style="letter-spacing:.4em;font-size:20px">
+          <p style="margin:16px 0 0"><button class="btn dark">${icon('key')}Open Setup</button></p>
+        </form>
+      </div></section>`,
+  });
+  const setupNext = (n) => (typeof n === 'string' && /^\/admin\/setup([/?#][\w\-./?=&%#]*)?$/.test(n) ? n : '/admin/setup');
+  r.get('/setup-pin', (req, res) => (setupPinOn() ? res.send(pinPage(setupNext(req.query.next))) : res.redirect(303, '/admin/setup')));
+  r.post('/setup-pin', sameOrigin, (req, res) => {
+    const next = setupNext(req.body.next);
+    const ipKey = `pin:${req.ip}`;
+    if (tooManyFails(ipKey)) return res.status(429).send(pinPage(next, 'Too many wrong PINs. Try again in 15 minutes.'));
+    if (!checkSetupPin(req.body.pin)) {
+      recordFail(ipKey);
+      return res.status(401).send(pinPage(next, 'Wrong PIN.'));
+    }
+    unlockSetup(req, res);
+    res.redirect(303, next);
+  });
+  r.post('/setup-lock', sameOrigin, (_req, res) => { lockSetup(res); res.redirect(303, '/admin'); });
+  r.use((req, res, next) => (req.path === '/setup' || req.path.startsWith('/setup/') ? requireSetupPin(req, res, next) : next()));
 
   mountSetupPages(r, { gym, fetchImpl, page: (opts) => layout({ ...opts, counts: counts(), status: status() }) });
 

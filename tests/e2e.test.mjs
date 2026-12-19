@@ -17,6 +17,8 @@ Object.assign(process.env, {
   WHATSAPP_PHONE_NUMBER_ID: '123', REPLY_DELAY_MS: '30', OWNER_NUMBERS: '9999999999',
   ADMIN_PASSWORD: 'pw', GOOGLE_SHEET_ID: '', CRM_WEBHOOK_URL: '',
   // A second admin: owner@example.com / Second#pass1 (stored only as a scrypt hash).
+  // Setup PIN 123456, stored as a scrypt hash.
+  SETUP_PIN_HASH: (() => { const salt = crypto.randomBytes(16); return `${salt.toString('hex')}:${crypto.scryptSync('123456', salt, 32).toString('hex')}`; })(),
   ADMIN_EXTRA_USERS: (() => { const salt = crypto.randomBytes(16); return `owner@example.com:${salt.toString('hex')}:${crypto.scryptSync('Second#pass1', salt, 32).toString('hex')}`; })(),
 });
 
@@ -269,6 +271,30 @@ test('a second admin (email + hashed password) can log in; wrong password and un
   assert.equal((await login('someone@example.com', 'Second#pass1')).status, 401);
   assert.equal((await login('admin', 'pw')).status, 303, 'the main login still works');
   assert.ok(!JSON.stringify(process.env.ADMIN_EXTRA_USERS).includes('Second#pass1'), 'no plain password stored');
+});
+
+test('Setup page needs the Setup PIN; leads and gym details do not', async () => {
+  const opts = { headers: auth, redirect: 'manual' };
+  const locked = await fetch(`${base}/admin/setup`, opts);
+  assert.equal(locked.status, 303);
+  assert.match(locked.headers.get('location'), /^\/admin\/setup-pin\?next=/);
+  assert.equal((await fetch(`${base}/admin/setup/gemini`, { ...opts, method: 'POST', headers: { ...auth, Origin: base } })).status, 403, 'saving keys is locked too');
+  assert.equal((await fetch(`${base}/admin`, opts)).status, 200, 'dashboard is open');
+  assert.equal((await fetch(`${base}/admin/gym`, opts)).status, 200, 'gym details are open');
+  const tryPin = (pin) => fetch(`${base}/admin/setup-pin`, {
+    method: 'POST', redirect: 'manual',
+    headers: { ...auth, 'Content-Type': 'application/x-www-form-urlencoded', Origin: base },
+    body: new URLSearchParams({ pin, next: '/admin/setup#whatsapp' }),
+  });
+  assert.equal((await tryPin('000000')).status, 401);
+  const ok = await tryPin('123456');
+  assert.equal(ok.status, 303);
+  assert.equal(ok.headers.get('location'), '/admin/setup#whatsapp');
+  const cookie = ok.headers.get('set-cookie').split(';')[0];
+  const open = await fetch(`${base}/admin/setup`, { headers: { ...auth, cookie }, redirect: 'manual' });
+  assert.equal(open.status, 200);
+  assert.match(await open.text(), /Lock setup/);
+  assert.equal((await fetch(`${base}/admin/setup`, { headers: { ...auth, cookie: 'bt_setup=9999999999999.forged' }, redirect: 'manual' })).status, 303, 'a forged unlock is refused');
 });
 
 test('team can set status, follow-up and notes; Excel shows them', async () => {

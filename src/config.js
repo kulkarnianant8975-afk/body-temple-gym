@@ -90,6 +90,9 @@ export const config = {
     // More admins, comma-separated "name:salt:hash" (hex scrypt; make one with
     // node scripts/hash-password.mjs <name> <password>). Plain passwords are never stored.
     extraUsers: env('ADMIN_EXTRA_USERS'),
+    // Optional 6-digit PIN that also guards the Setup page (keys), as "salt:hash"
+    // from: node scripts/hash-password.mjs setup <pin>  (only the part after "setup:").
+    setupPinHash: env('SETUP_PIN_HASH'),
   },
 
   // Wait this long after a message before replying, so 3 quick messages get one answer.

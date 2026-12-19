@@ -11,7 +11,7 @@ import { brochureInfo, isPdf, saveUploadedBrochure } from '../brochure.js';
 import { withoutPlaceholders, stripTodo } from '../gym.js';
 import { saveGym } from '../gym-store.js';
 import { log } from '../log.js';
-import { sameOrigin } from './auth.js';
+import { sameOrigin, setupPinOn } from './auth.js';
 import { esc, icon, fmtDateTime } from './ui.js';
 
 const TOASTS = {
@@ -70,7 +70,7 @@ export function mountSetupPages(r, { gym, page, fetchImpl = fetch }) {
       title: 'Setup', active: 'setup', toast: TOASTS[req.query.ok],
       body: `
       <div data-no-refresh></div>
-      <div class="ph"><div><h1>Setup</h1><p>Everything the bot needs to answer leads. Keys are kept on the server and are never shown again.</p></div></div>
+      <div class="ph"><div><h1>Setup</h1><p>Everything the bot needs to answer leads. Keys are kept on the server and are never shown again.</p></div>${setupPinOn() ? `<form method="post" action="/admin/setup-lock"><button class="btn">${icon('key')}Lock setup</button></form>` : ''}</div>
       ${error ? `<div class="note bad" role="alert">${icon('alert')}<span>${esc(error)}</span></div>` : ''}
 
       <div class="card hero${setup.live ? ' ok' : ''}">
@@ -91,7 +91,7 @@ export function mountSetupPages(r, { gym, page, fetchImpl = fetch }) {
               ${field('appId', 'App ID', { value: w.appId, placeholder: 'e.g. 1234567890', attrs: 'inputmode="numeric"' })}
               ${field('appSecret', 'App secret', { type: 'password', placeholder: mask(w.appSecret) || 'From App settings → Basic' })}
               ${field('wabaId', 'WhatsApp Business Account ID', { value: w.wabaId, placeholder: 'Found automatically', help: 'Only needed if the check asks for it.', attrs: 'inputmode="numeric"' })}
-              ${field('pin', 'Two-step PIN', { placeholder: '6 digits', help: 'Only if the check says the number is not registered.', attrs: 'inputmode="numeric" maxlength="6" pattern="[0-9]{6}"' })}
+              ${field('pin', 'WhatsApp two-step PIN', { placeholder: '6 digits', help: 'WhatsApp\'s own registration PIN – not the Setup PIN. Only if the check says the number is not registered.', attrs: 'inputmode="numeric" maxlength="6" pattern="[0-9]{6}"' })}
             </div>
             <p class="help" style="margin:-4px 0 12px">Leave a saved field empty to keep it.</p>
             <button class="btn dark">${icon('key')}Connect &amp; check</button>
