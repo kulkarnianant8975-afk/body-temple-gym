@@ -433,6 +433,34 @@ test('welcome message set: a new lead gets the welcome, then the brochure, and t
   }
 });
 
+test('discount ask: the fixed "team will call" message with numbers, then the bot stays quiet until Resume', async () => {
+  gymRef.handoverMessage = 'Thank you! 🙏\nOur team will call you shortly.\n📞 Prashant Sir – +91 90283 52366\n📍 Basmat Road, Parbhani';
+  const hours = config.handoverHours;
+  try {
+    wa.clearOutbox();
+    await say('919822233344', 'Can you give a discount? 2000 rs');
+    const out = sentTo('919822233344');
+    assert.deepEqual(out.map((m) => m.kind), ['text'], 'one message, no brochure');
+    assert.equal(out[0].text, gymRef.handoverMessage);
+    assert.equal(store.get('919822233344').paused, true);
+    // HANDOVER_HOURS=0: still quiet even long after the handover.
+    config.handoverHours = 0;
+    store.get('919822233344').pausedAt = new Date(Date.now() - 30 * 86400_000).toISOString();
+    wa.clearOutbox();
+    await say('919822233344', 'hello? 2000 ok?');
+    assert.equal(sentTo('919822233344').length, 0);
+  } finally {
+    config.handoverHours = hours;
+    delete gymRef.handoverMessage;
+  }
+});
+
+test('the real handover message has every contact number and the address', () => {
+  const real = loadGym(new URL('../config/gym.json', import.meta.url).pathname);
+  for (const n of ['+91 90283 52366', '+91 83808 38661', '+91 76663 42318', 'Basmat Road, Parbhani – 431401', 'google.com/maps']) assert.ok(real.handoverMessage.includes(n), n);
+  assert.match(real.handoverMessage, /Our team will call you shortly/);
+});
+
 test('the real welcome message uses only the gym\'s own details', () => {
   const real = loadGym(new URL('../config/gym.json', import.meta.url).pathname);
   assert.match(real.welcomeMessage, /^\{greeting\}! 🙏/);

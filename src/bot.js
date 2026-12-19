@@ -176,6 +176,11 @@ export function createBot({ store, wa, ai, leads, gym }) {
     return t.replaceAll('{greeting}', h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening');
   }
 
+  /** Gym details → "When the team takes over": sent once when a lead is handed to staff. */
+  function handoverMessage() {
+    return String(withoutPlaceholders(gym).handoverMessage ?? '').trim();
+  }
+
   async function sendBrochure(conv, phone) {
     const brochure = brochureInfo();
     if (!brochure.ready) {
@@ -232,7 +237,8 @@ export function createBot({ store, wa, ai, leads, gym }) {
     const finish = () => { leads.changed(conv); store.save(); };
 
     if (conv.paused) {
-      if (Date.now() < Date.parse(conv.pausedAt) + config.handoverHours * 3600_000) return finish();
+      // HANDOVER_HOURS=0: stay quiet until the team presses Resume.
+      if (!config.handoverHours || Date.now() < Date.parse(conv.pausedAt) + config.handoverHours * 3600_000) return finish();
       conv.paused = false;
       conv.pauseReason = '';
     }
@@ -273,12 +279,16 @@ export function createBot({ store, wa, ai, leads, gym }) {
     }
     applyLead(conv, r);
 
-    if (r.reply?.trim()) await send(conv, r.reply.trim(), () => wa.sendText(phone, r.reply.trim()));
+    // Handing over to the team (discount, lower price, a call, a person): the gym's own
+    // fixed message with phone numbers and address goes out instead, then the bot is quiet.
+    const handoverText = r.handover && !r.opt_out ? handoverMessage() : '';
+    const replyText = handoverText || r.reply?.trim();
+    if (replyText) await send(conv, replyText, () => wa.sendText(phone, replyText));
 
     const recentlySent = conv.brochureSentAt && Date.now() - Date.parse(conv.brochureSentAt) < 10 * 60_000;
     const brochureDue = !r.opt_out && !r.aiFailed && !recentlySent
       && ((config.brochure.trigger === 'first_message' && !conv.brochureSentAt) || r.send_brochure);
-    if (brochureDue) await sendBrochure(conv, phone);
+    if (brochureDue && !r.handover) await sendBrochure(conv, phone);
 
     const alerts = [];
     if (isNew) alerts.push('new');
