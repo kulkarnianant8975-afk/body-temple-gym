@@ -33,6 +33,18 @@ function gymFacts(raw) {
   return parts.filter(Boolean).join('\n\n');
 }
 
+/** The next 7 days, with the days the gym's timings say are closed marked, so visits land on open days. */
+export function nextDays(gym, now, timezone, count = 7) {
+  const closed = (withoutPlaceholders(gym).timings ?? []).filter((t) => t.days && /closed/i.test(t.hours ?? '')).map((t) => t.days.toLowerCase());
+  const fmt = (d, o) => new Intl.DateTimeFormat('en-IN', { timeZone: timezone, ...o }).format(d);
+  return Array.from({ length: count }, (_, i) => {
+    const d = new Date(now.getTime() + i * 86400_000);
+    const day = fmt(d, { weekday: 'long' });
+    const shut = closed.some((c) => c.includes(day.toLowerCase()));
+    return `- ${day} ${fmt(d, { day: 'numeric', month: 'short' })}${i === 0 ? ' (today)' : i === 1 ? ' (tomorrow)' : ''}${shut ? ' – CLOSED, never suggest this day' : ''}`;
+  }).join('\n');
+}
+
 export function buildSystemPrompt(gym, { conv, now, timezone, autoBrochure = true, hasBrochure = true }) {
   const today = new Intl.DateTimeFormat('en-IN', {
     timeZone: timezone, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit',
@@ -86,6 +98,17 @@ WHAT WE KNOW ABOUT THIS PERSON:
 ${known}
 
 Current date and time: ${today} (${timezone}). Use it to turn "tomorrow evening" into a real date in visit_datetime.
+NEXT 7 DAYS – only ever suggest or confirm a visit on an open day, inside the opening hours above:
+${nextDays(gym, now, timezone)}
+
+STAGE – set "stage" to the furthest one that is true from what the person has said in this chat:
+- new: has only greeted or sent the ad's ready-made message ("I'd like to know more…"); has not asked anything yet.
+- engaged: replied or asked a general question (diet, location, timings, "is it good?") but has not shown they want to join.
+- interested: asked about prices, fees, plans or batches for themselves, told their fitness goal, or said they want to join.
+- trial_booked: agreed a specific day (and time) to visit or take a trial.
+- joined: says they have paid or joined.
+- not_interested: said no / stop / not now, or turned down every option after hearing the prices.
+Never move someone back to an earlier stage unless they say they are not interested.
 
 OUTPUT: JSON only, following the schema. In lead fields put only what the person actually told you (empty string if unknown). "summary" is a one-line note for the gym's lead sheet (max 25 words).`;
 }

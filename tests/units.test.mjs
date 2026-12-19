@@ -70,6 +70,18 @@ test('system prompt carries gym facts, known lead info and the date', () => {
   assert.match(p, /8 December 2026/);
 });
 
+test('the AI is told which coming days the gym is closed, and what each lead stage means', async () => {
+  const { buildSystemPrompt } = await import('../src/prompt.js');
+  const real = loadGym(new URL('../config/gym.json', import.meta.url).pathname);
+  const conv = { profileName: 'Ravi', lead: {}, source: 'WhatsApp', adHeadline: '', brochureSentAt: 'x' };
+  // Saturday 19 Dec 2026, 8 PM in India: tomorrow is Sunday, when the gym is closed.
+  const p = buildSystemPrompt(real, { conv, now: new Date('2026-12-19T14:30:00Z'), timezone: 'Asia/Kolkata' });
+  assert.match(p, /- Saturday 19 Dec \(today\)\n- Sunday 20 Dec \(tomorrow\) – CLOSED, never suggest this day\n- Monday 21 Dec\n/);
+  assert.equal((p.match(/CLOSED, never suggest/g) ?? []).length, 1, 'only Sunday is closed in the next 7 days');
+  assert.match(p, /- interested: asked about prices, fees, plans or batches for themselves/);
+  assert.match(p, /- trial_booked: agreed a specific day/);
+});
+
 test('Gemini request shape, retry on 503 and fallback model on 404', async () => {
   const calls = [];
   const replies = [
