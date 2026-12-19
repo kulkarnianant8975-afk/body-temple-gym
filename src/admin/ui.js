@@ -1,4 +1,5 @@
 import { config } from '../config.js';
+import { currentUser } from './auth.js';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -132,8 +133,18 @@ button,input,select,textarea{font:inherit;color:inherit}
 .botstate .dot{width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.18)}
 .botstate .dot.test{background:#f0b429;box-shadow:0 0 0 3px rgba(240,180,41,.18)}
 .botstate b{color:#fff;font-weight:600;display:block}
-.side-foot form button{all:unset;cursor:pointer;display:flex;align-items:center;gap:9px;color:#a9a9b1;font-size:13px;padding:4px 0}
-.side-foot form button:hover{color:#fff}
+.me{display:flex;align-items:center;gap:10px;min-width:0}
+.me .avatar{width:34px;height:34px;font-size:12px;box-shadow:0 0 0 2px #26262b}
+.me-who{flex:1;min-width:0;line-height:1.25}
+.me-who b{display:block;color:#fff;font-weight:600;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me-who small{display:block;color:#8d8d96;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me form{margin:0}
+.me form button{all:unset;cursor:pointer;display:grid;place-items:center;width:32px;height:32px;border-radius:8px;color:#8d8d96}
+.me form button:hover{background:#1c1c1f;color:#fff}
+.me form .ic{width:17px;height:17px}
+.nav .live-dot{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11.5px;color:#8d8d96;font-weight:500}
+.nav .live-dot i{width:7px;height:7px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.16)}
+.nav .live-dot i.test{background:#f0b429;box-shadow:0 0 0 3px rgba(240,180,41,.16)}
 .main{margin-left:var(--side);min-height:100vh;padding:28px 32px 48px}
 .topbar{display:none}
 
@@ -416,6 +427,8 @@ details.how ol{margin:10px 0 0;padding-left:20px;color:var(--ink-2);font-size:13
   .sheet .scrim{position:absolute;inset:0;background:rgba(10,10,12,.38);animation:fade .18s}
   .sheet .panel{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;padding:6px max(12px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));box-shadow:0 -10px 40px rgba(0,0,0,.18);animation:sheetup .24s cubic-bezier(.2,.9,.3,1)}
   .sheet .grab{width:38px;height:5px;border-radius:3px;background:#d6d6db;margin:6px auto 12px}
+  .sheet .s-me{display:flex;align-items:center;gap:12px;padding:4px 12px 14px;border-bottom:1px solid var(--line);margin-bottom:6px}
+  .sheet .s-me b{display:block;font-size:15.5px}.sheet .s-me small{display:block;color:var(--muted);font-size:12.5px}
   .sheet .s-state{display:flex;align-items:center;gap:10px;padding:4px 12px 12px;font-size:13px;color:var(--muted)}
   .sheet .s-state i{width:8px;height:8px;border-radius:50%;background:#2fbf71}.sheet .s-state i.test{background:#f0b429}
   .sheet a,.sheet button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;width:100%;padding:14px 12px;border-radius:14px;font-size:16px;font-weight:560;cursor:pointer}
@@ -510,6 +523,11 @@ addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remov
 
 export function layout({ title, active = '', body, counts = {}, status = {}, toast = '', bodyClass = '' }) {
   const left = status.setupLeft ?? 0;
+  // Sidebar foot: who is logged in (not the bot's status, which shows as a dot on Setup).
+  const user = currentUser();
+  const isMain = !user || user === config.admin.user;
+  const shownName = isMain ? 'Admin' : user.split('@')[0];
+  const profile = `<div class="me">${avatar(shownName, user || 'admin')}<span class="me-who"><b>${esc(shownName)}</b><small>${esc(isMain ? 'Body Temple Gym' : user)}</small></span><form method="post" action="/admin/logout"><button aria-label="Log out" title="Log out">${icon('logout')}</button></form></div>`;
   const tab = (href, keys, ic, label, count) => `<a href="${href}" data-keys="${keys.join(' ')}" class="${keys.includes(active) ? 'on' : ''}"${keys.includes(active) ? ' aria-current="page"' : ''}>${icon(ic)}${label}${count ? `<span class="badge">${count}</span>` : ''}</a>`;
   const nav = (href, key, ic, label, count, hot) => `<a href="${href}" class="${active === key ? 'on' : ''}">${icon(ic)}${label}${count ? `<span class="count${hot ? '' : ' quiet'}">${count}</span>` : ''}</a>`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
@@ -530,13 +548,12 @@ export function layout({ title, active = '', body, counts = {}, status = {}, toa
     <div class="nav-label">Export</div>
     <a href="/admin/leads.xlsx">${icon('download')}Download Excel</a>
     <div class="nav-label">Bot</div>
-    ${nav('/admin/setup', 'setup', 'settings', 'Setup', left ? `${left} left` : '', true)}
+    ${nav('/admin/setup', 'setup', 'settings', 'Setup', left ? `${left} left` : '', true).replace('</a>', left ? '</a>' : `<span class="live-dot" title="${status.live ? 'Bot is live' : 'Test mode'}"><i class="${status.live ? '' : 'test'}"></i>${status.live ? 'Live' : 'Test'}</span></a>`)}
     ${nav('/admin/gym', 'gym', 'gym', 'Gym details')}
     <a href="/" target="_blank" rel="noopener">${icon('spark')}Website ↗</a>
   </nav>
   <div class="side-foot">
-    <div class="botstate"><span class="dot${status.live ? '' : ' test'}"></span><span><b>${status.live ? 'Bot is live' : left ? 'Not live yet' : 'Test mode'}</b>${esc(status.detail ?? '')}</span></div>
-    <form method="post" action="/admin/logout"><button>${icon('logout')}Log out</button></form>
+    ${profile}
   </div>
 </aside>
 <main class="main">
@@ -552,7 +569,7 @@ export function layout({ title, active = '', body, counts = {}, status = {}, toa
 </nav>
 <div class="sheet" role="dialog" aria-label="More"><div class="scrim" data-more></div><div class="panel">
   <div class="grab"></div>
-  <div class="s-state"><i class="${status.live ? '' : 'test'}"></i><span><b>${status.live ? 'Bot is live' : left ? 'Not live yet' : 'Test mode'}</b> ${esc(status.detail ?? '')}</span></div>
+  <div class="s-me">${avatar(shownName, user || 'admin')}<span><b>${esc(shownName)}</b><small>${esc(isMain ? 'Body Temple Gym' : user)}</small></span></div>
   <a href="/admin/leads.xlsx">${icon('download')}Download Excel</a>
   <a href="/admin/gym">${icon('gym')}Gym details</a>
   <a href="/admin/setup">${icon('settings')}Setup${left ? `<span class="count">${left} left</span>` : ''}</a>

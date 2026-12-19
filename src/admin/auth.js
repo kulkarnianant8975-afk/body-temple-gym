@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { config } from '../config.js';
 
 const COOKIE = 'bt_session';
@@ -46,19 +47,24 @@ function readCookie(req) {
   return raw ? decodeURIComponent(raw.slice(COOKIE.length + 1)) : '';
 }
 
-function validSession(req) {
+/** The logged-in admin's name from the session cookie, or ''. */
+function sessionUser(req) {
   const [payload, sig] = readCookie(req).split('.');
-  if (!payload || !sig || !safeEqual(sig, sign(payload))) return false;
+  if (!payload || !sig || !safeEqual(sig, sign(payload))) return '';
   const [user, exp] = Buffer.from(payload, 'base64url').toString().split('|');
-  return isAdmin(user) && Number(exp) > Date.now();
+  return isAdmin(user) && Number(exp) > Date.now() ? user : '';
 }
 
-function validBasic(req) {
+function basicUser(req) {
   const [scheme, value] = (req.get('authorization') ?? '').split(' ');
-  if (scheme !== 'Basic' || !value) return false;
+  if (scheme !== 'Basic' || !value) return '';
   const [user, ...rest] = Buffer.from(value, 'base64').toString().split(':');
   return checkPassword(user, rest.join(':'));
 }
+
+// Who is logged in, for the page being drawn (the sidebar shows it).
+const who = new AsyncLocalStorage();
+export const currentUser = () => who.getStore()?.user ?? '';
 
 export function startSession(req, res, user = config.admin.user) {
   const payload = Buffer.from(`${user}|${Date.now() + SESSION_DAYS * 86400_000}`).toString('base64url');
@@ -109,7 +115,8 @@ export function requireSetupPin(req, res, next) {
 /** Logged in by cookie (browser) or Basic header (scripts). Otherwise → login page. */
 export function requireLogin(req, res, next) {
   if (!config.admin.password) return res.status(404).type('text').send('Admin page is off: set ADMIN_PASSWORD.');
-  if (validSession(req) || validBasic(req)) return next();
+  const user = sessionUser(req) || basicUser(req);
+  if (user) return who.run({ user }, next);
   if (req.path.startsWith('/api/')) return res.status(401).json({ error: 'login required' });
   res.redirect(303, `/admin/login?next=${encodeURIComponent(req.originalUrl)}`);
 }

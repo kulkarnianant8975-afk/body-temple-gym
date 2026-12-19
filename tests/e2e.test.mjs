@@ -267,6 +267,9 @@ test('a second admin (email + hashed password) can log in; wrong password and un
   const cookie = ok.headers.get('set-cookie').split(';')[0];
   const page = await fetch(`${base}/admin`, { headers: { cookie }, redirect: 'manual' });
   assert.equal(page.status, 200, 'the second admin\'s session opens the dashboard');
+  const html = await page.text();
+  assert.match(html, /<div class="me">.*<b>owner<\/b><small>owner@example\.com<\/small>/s, 'the sidebar shows who is logged in');
+  assert.doesNotMatch(html, /Bot is live<\/b>/, 'no bot status block in the sidebar foot');
   assert.equal((await login('owner@example.com', 'wrong')).status, 401);
   assert.equal((await login('someone@example.com', 'Second#pass1')).status, 401);
   assert.equal((await login('admin', 'pw')).status, 303, 'the main login still works');
