@@ -414,8 +414,8 @@ test('public website with the real gym details: prices, contacts, rules, real br
   // No WhatsApp number connected yet: every button calls the first contact instead.
   assert.ok(!html.includes('wa.me/'));
   assert.match(html, /href="tel:\+919028352366"/);
-  assert.match(html, /href="tel:\+918380838661"/);
-  assert.match(html, /href="tel:\+917666342318"/);
+  // Only Prashant Sir is shown (owner's request, 2026-12-21).
+  assert.doesNotMatch(html, /Krushna|Niketan|8380838661|7666342318/);
   assert.match(html, /Call Prashant Sir/);
   assert.match(html, /Sunday<\/dt><dd>Closed/);
   assert.ok(!html.includes('Download the price list'), 'no PDF download link on the website (owner\'s request)');
@@ -486,9 +486,10 @@ test('discount ask: the fixed "team will call" message with numbers, then the bo
   }
 });
 
-test('the real handover message has every contact number and the address', () => {
+test('the real handover message has Prashant Sir\'s number and the address, and no other names', () => {
   const real = loadGym(new URL('../config/gym.json', import.meta.url).pathname);
-  for (const n of ['+91 90283 52366', '+91 83808 38661', '+91 76663 42318', 'Basmat Road, Parbhani – 431401', 'google.com/maps']) assert.ok(real.handoverMessage.includes(n), n);
+  for (const n of ['Prashant Sir – +91 90283 52366', 'Basmat Road, Parbhani – 431401', 'google.com/maps']) assert.ok(real.handoverMessage.includes(n), n);
+  assert.doesNotMatch(real.handoverMessage, /Krushna|Niketan|83808|76663/);
   assert.match(real.handoverMessage, /Our team will call you shortly/);
 });
 
